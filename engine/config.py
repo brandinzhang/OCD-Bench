@@ -1,8 +1,8 @@
-"""Resolve a DINO run, separate offline from online settings, and pin its inputs."""
+"""Resolve a DINO run and separate offline training from online settings."""
 
 import csv
 from functools import lru_cache
-import hashlib
+from hashlib import blake2b, file_digest
 from importlib.metadata import version
 from pathlib import Path
 
@@ -46,16 +46,20 @@ def implementation(method):
         f"methods/{method}",
     ):
         for p in (ROOT / folder).glob("*.py"):
-            sources[str(p.relative_to(ROOT))] = hashlib.sha256(p.read_bytes()).hexdigest()
+            sources[str(p.relative_to(ROOT))] = p.read_text(encoding="utf-8")
     return digest(sources)
 
 
 @lru_cache
+def file_key(path):
+    """Keep incompatible files from sharing a training checkpoint."""
+    with path.open("rb") as stream:
+        return file_digest(stream, lambda: blake2b(digest_size=16)).hexdigest()
+
+
+@lru_cache
 def assets(method):
-    files = assets_for(method)
-    for name, expected in files.items():
-        verify(ROOT / name, expected)
-    return files
+    return {name: file_key(verify(ROOT / name, name)) for name in assets_for(method)}
 
 
 def configuration(method, dataset, name, seed, stage, workers):
@@ -69,7 +73,7 @@ def configuration(method, dataset, name, seed, stage, workers):
         cfg["initial_tau"] = round(spec["initial_tau"][dataset] + cfg.pop("tau_offset"), 2)
     if method == "sync":
         prior = ROOT / "methods/sync/priors" / f"{dataset}-{stage}.npz"
-        cfg["text_sha256"] = hashlib.sha256(prior.read_bytes()).hexdigest()
+        cfg["prior_id"] = file_key(prior)
     return dict(
         cfg,
         method=method,
@@ -82,7 +86,7 @@ def configuration(method, dataset, name, seed, stage, workers):
         weight=DINO,
         resolution=224,
         assets=assets(method),
-        implementation_sha256=implementation(method),
+        code_id=implementation(method),
         libraries={
             p: version(p)
             for p in ("torch", "torchvision", "timm", "numpy", "scipy", "scikit-learn")
@@ -90,10 +94,10 @@ def configuration(method, dataset, name, seed, stage, workers):
     )
 
 
-def training_key(cfg, manifest):
+def training_key(cfg, task_key):
     skip = {"config_id", *grid(cfg["method"])["online_only"]}
     offline = {k: v for k, v in cfg.items() if k not in skip}
-    return digest({"split": manifest["manifest_sha256"], "training": offline})
+    return digest({"split": task_key, "training": offline})
 
 
 def published_selection(method, dataset):
@@ -109,11 +113,8 @@ def published_selection(method, dataset):
 def choose(method, rows):
     if len(rows) != 5 or {r["config_id"] for r in rows} != set(grid(method)["candidates"]):
         raise ValueError(f"Expected all five validation candidates for {method}")
-    if len({r["manifest_sha256"] for r in rows}) != 1:
-        raise ValueError("Cannot compare candidates on different splits")
     row = min(rows, key=lambda r: (-float(r["val_aauc_h"]), int(r["best_epoch"]), r["config_id"]))
     return dict(
         config_id=row["config_id"],
         best_epoch=int(row["best_epoch"]),
-        validation_sha256=row["manifest_sha256"],
     )

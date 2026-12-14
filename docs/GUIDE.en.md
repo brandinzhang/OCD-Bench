@@ -15,7 +15,7 @@ python -m pip install -r requirements.txt
 bash scripts/train.sh
 ```
 
-The default seed is 1028. The launcher verifies the data and DINO v1 weights, trains `smile_3` on full support for the selected 10 epochs, then evaluates the entire online stream. Rerun the same command to resume from the last completed epoch or skip finished work. Use `--offline` for previously downloaded inputs. Prepare ImageNet-100 separately with the [specified WNIDs](DATA.md#english).
+The default seed is 1028. The launcher downloads the data and DINO v1 weights as needed, trains `smile_3` on full support for the selected 10 epochs, then evaluates the entire online stream. Rerun the same command to resume from the last completed epoch or skip finished work. Use `--offline` for previously downloaded inputs. Prepare ImageNet-100 separately with the [specified WNIDs](DATA.md#english).
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 bash scripts/train.sh --method ltc --dataset cub200 --seed all

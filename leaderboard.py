@@ -29,7 +29,7 @@ def csv_rows(name):
 def local_rows(root):
     """Never fill missing local results with the published numbers."""
     import yaml
-    from datasets.registry import open_manifest
+    from datasets.registry import open_manifest, split_id
     from evaluation.evaluator import replay
 
     for path in sorted((root / "final").glob("*/*/*/seed_*/completed.json")):
@@ -40,9 +40,9 @@ def local_rows(root):
         ds, method, seed = cfg["dataset"], cfg["method"], cfg["seed"]
         manifest = open_manifest(ROOT / "datasets", ds, "final", seed)
         if (
-            run["manifest_sha256"] != manifest["manifest_sha256"]
+            run.get("split_id") != split_id(manifest)
             or run["training_key"] != online["training_key"]
-            or run["manifest_sha256"] != online["manifest_sha256"]
+            or run["split_id"] != online.get("split_id")
             or run["best_epoch"] != online["epoch"]
             or cfg["selection"]["config_id"] != cfg["config_id"]
             or cfg["selection"]["best_epoch"] != run["best_epoch"]
@@ -67,7 +67,7 @@ def index(rows, complete=True):
         key = (method, ds, seed)
         if method not in NAMES or ds not in DATA or seed not in SEEDS or key in values:
             raise ValueError(f"Invalid or duplicate entry {key}")
-        split = r["manifest_sha256"]
+        split = r.get("split_id", (ds, seed))
         choice = (r["config_id"], int(r["epoch"]))
         if (
             splits.setdefault((ds, seed), split) != split

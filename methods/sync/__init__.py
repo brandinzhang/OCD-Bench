@@ -2,7 +2,6 @@ import copy
 import json
 import random
 from pathlib import Path
-import hashlib
 import numpy as np
 import torch
 from torch import nn
@@ -17,12 +16,14 @@ def language_features(dataset, stage, ids):
     folder = Path(__file__).parent / "priors"
     path = folder / f"{dataset}-{stage}.npz"
     info = json.loads((folder / "sources.json").read_text())[path.name]
-    if hashlib.sha256(path.read_bytes()).hexdigest() != info["sha256"]:
-        raise ValueError(f"Language feature checksum mismatch: {path.name}")
+    if info["rows"] != len(ids):
+        raise ValueError(f"Unexpected number of known classes for {path.name}")
     with np.load(path, allow_pickle=False) as data:
         vectors = data["embeddings"]
         if data["class_ids"].tolist() != list(ids) or vectors.shape != (len(ids), 384):
             raise ValueError("Language features do not match known classes")
+        if not np.isfinite(vectors).all():
+            raise ValueError(f"Invalid language vectors in {path.name}")
         return torch.from_numpy(vectors).float()
 
 

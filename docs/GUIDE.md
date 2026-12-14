@@ -9,7 +9,7 @@ python -m pip install torch==2.3.0 torchvision==0.18.0 --index-url https://downl
 python -m pip install -r requirements.txt
 ```
 
-默认运行 SMILE × CIFAR-10，种子 1028。脚本下载并校验缺失的数据和 DINO v1 权重，读取公开验证记录选出的 `smile_3`，用完整支持集训练 10 轮，再跑完整在线测试。重新执行同一命令可从最近完成的训练轮次恢复，已完成任务会跳过。
+默认运行 SMILE × CIFAR-10，种子 1028。脚本会按需下载数据和 DINO v1 权重，读取公开验证记录选出的 `smile_3`，用完整支持集训练 10 轮，再跑完整在线测试。重新执行同一命令可从最近完成的训练轮次恢复，已完成任务会跳过。
 
 ```bash
 bash scripts/train.sh

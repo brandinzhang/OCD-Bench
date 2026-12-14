@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 
 import numpy as np
+
+from datasets.registry import split_id
 from .clustering import novel_b3
 from .hungarian import comparisons
 from .online import prefix_scores
@@ -26,6 +28,7 @@ def score(truth, predictions, k, interval=1):
 
 
 def replay(manifest, dump, interval=1):
+    task = split_id(manifest)
     predictions = []
     stream = manifest["stream_sample_ids"]
     with Path(dump).open() as f:
@@ -35,7 +38,7 @@ def replay(manifest, dump, interval=1):
                 index >= len(stream)
                 or row["sample_id"] != stream[index]
                 or row["step"] != index + 1
-                or row["manifest_sha256"] != manifest["manifest_sha256"]
+                or row.get("split_id", task) != task
                 or type(row["prediction"]) is not int
             ):
                 raise ValueError(f"prediction does not match manifest at step {index+1}")

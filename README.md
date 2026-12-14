@@ -65,6 +65,30 @@
 
 † SynC 使用外部语言先验，Cars 向量由我们重建。LTC 仅用视觉。正式测试中途统一加入[在线更新上限](docs/GUIDE.md#评测协议)。
 
+## BYD-NEV-OCD-2023
+
+[🤗 Hugging Face · zhbohan/OCD_Dataset](https://huggingface.co/datasets/zhbohan/OCD_Dataset) · [车型表](https://huggingface.co/datasets/zhbohan/OCD_Dataset/blob/main/nev/classes.csv) · [下载划分](https://huggingface.co/datasets/zhbohan/OCD_Dataset/resolve/main/splits/byd_nev.zip)
+
+**NEV** 用于细粒度新能源汽车类别发现。模型先学习 12 款已知车型，再从连续到达的图片中识别已知车型、发现另外 12 款新车型。数据集共 **3,600 张外观图**，每款 150 张，独立于上方七个数据集的主榜。
+
+每款已知车型取 75 张图组成 900 张支持集。其余 900 张已知类图片与 1,800 张新类图片组成查询流。三个种子使用相同的 2,700 张查询图片，只改变到达顺序。
+
+<details>
+<summary>从 Hugging Face 下载 NEV（约 1.5 GiB）</summary>
+
+安装 `huggingface_hub` 后，在仓库根目录运行以下命令。
+
+```bash
+hf download zhbohan/OCD_Dataset --repo-type dataset --include '*nev*' --local-dir downloads/nev
+for part in downloads/nev/archives/byd_nev/*.tar; do
+  tar -xf "$part" -C downloads/nev
+done
+```
+
+图片位于 `downloads/nev/byd_nev/images/`。读取 `downloads/nev/splits/byd_nev.zip` 内的 `final-1028.json`，按 `stream_sample_ids` 顺序取样。每个 ID 对应的 `samples[id][0]` 是相对于 `downloads/nev/byd_nev/` 的图片路径。
+
+</details>
+
 ## 数据划分
 
 **[📂 `datasets/splits/`](datasets/splits/)** 中每个数据集有一个 ZIP，六种方法共用相同的类别划分、支持集、查询集和到达顺序。以 [`cifar10.zip`](datasets/splits/cifar10.zip) 为例，每个压缩包包含四份清单。

@@ -5,7 +5,7 @@ import json
 import torch
 from torch.utils.data import DataLoader
 
-from datasets.registry import Samples
+from datasets.registry import Samples, split_id
 
 
 def stream(method, manifest, support_loader, transform, data_root, path):
@@ -13,6 +13,7 @@ def stream(method, manifest, support_loader, transform, data_root, path):
     method.reset_online_state()
     with torch.no_grad():
         method.initialize(support_loader)
+    task = split_id(manifest)
     ids = manifest["stream_sample_ids"]
     final = manifest["stage"] == "final"
     if method.cfg["method"] == "sync":
@@ -29,7 +30,7 @@ def stream(method, manifest, support_loader, transform, data_root, path):
                 sample_id=ids[step - 1],
                 step=step,
                 prediction=prediction,
-                manifest_sha256=manifest["manifest_sha256"],
+                split_id=task,
             )
             out.write(json.dumps(row, separators=(",", ":")) + "\n")
             method.update(sample, prediction)

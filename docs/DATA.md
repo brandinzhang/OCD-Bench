@@ -2,7 +2,7 @@
 
 [English](#english)
 
-代码仓库随附 7 个数据集的 [28 份固定划分](../datasets/splits/)。每个 ZIP 含种子 1028 的验证清单与种子 1027、1028、1029 的正式清单，加载器直接读 ZIP。文件及清单内容均使用 SHA-256 校验。原图需按相应来源的使用条款获取。
+代码仓库随附 7 个数据集的 [28 份固定划分](../datasets/splits/)。每个 ZIP 含种子 1028 的验证清单与种子 1027、1028、1029 的正式清单，加载器直接读 ZIP。原图需按相应来源的使用条款获取。
 
 ```bash
 # 仅验证划分，无须图像 / Check all manifests without images
@@ -15,7 +15,7 @@ python scripts/prepare_data.py --dataset cifar10 --download
 python scripts/prepare_data.py --dataset imagenet100
 ```
 
-除 ImageNet-100 外均可加 `--download`。脚本使用 `curl` 续传，按 SHA-256 核对归档，只从中安装清单所需的训练池文件。CIFAR 主站较慢时自动尝试 [BCE 镜像](https://dataset.bj.bcebos.com/cifar/cifar-10-python.tar.gz)，两者使用相同校验值。归档可预先放到对应数据集目录，沿用[原文件名](../scripts/prepare_data.py)。已有文件保留。若磁盘空间有限，可将下表中整个数据集目录软链接到其他磁盘。检查命令遍历文件路径、校验 CIFAR 批次并试读一张支持集图片，普通图像文件按路径及非空大小检查。
+除 ImageNet-100 外均可加 `--download`。脚本使用 `curl` 续传，只解压清单所需的训练池文件。CIFAR 主站较慢时自动尝试 [BCE 镜像](https://dataset.bj.bcebos.com/cifar/cifar-10-python.tar.gz)。归档可预先放到对应数据集目录，沿用[原文件名](../scripts/prepare_data.py)。已有文件保留。若磁盘空间有限，可将下表中整个数据集目录软链接到其他磁盘。离线检查会确认所需文件存在且非空，并试读一张支持集图片。
 
 正式阶段从原生训练池中扣除支持集，余下图像按清单给定的顺序到达。验证阶段只使用三个正式支持集的交集。下表中数量为每个正式种子的样本数。只需表中训练池，无需额外下载官方测试集或重新生成标签。
 
@@ -35,9 +35,9 @@ python scripts/prepare_data.py --dataset imagenet100
 
 ## English
 
-Each of the [seven archives](../datasets/splits/) contains one support-only validation manifest (seed 1028) and three final manifests (seeds 1027–1029). The loader checks the SHA-256 hashes of the file and manifest contents directly from the ZIP. Images must be obtained separately under the terms of their sources.
+Each of the [seven archives](../datasets/splits/) contains one support-only validation manifest (seed 1028) and three final manifests (seeds 1027–1029). The loader reads these manifests directly from the ZIP. Images must be obtained separately under the terms of their sources.
 
-Use the commands at the top. For every dataset except ImageNet-100, `--download` resumes via `curl`, verifies the archive hash and installs only the training-pool files listed in the manifests. If the CIFAR server is slow, the downloader tries a BCE mirror using the same pinned digest. Existing files are preserved. To use an offline archive, place it in the dataset directory with its [original filename](../scripts/prepare_data.py). The checker verifies nonempty image files, checks CIFAR batch digests and opens one support image. Dataset directories can be symlinked to external storage.
+Use the commands at the top. For every dataset except ImageNet-100, `--download` resumes via `curl` and installs only the training-pool files listed in the manifests. If the CIFAR server is slow, the downloader tries a [BCE mirror](https://dataset.bj.bcebos.com/cifar/cifar-10-python.tar.gz). Existing files are preserved. To use an offline archive, place it in the dataset directory with its [original filename](../scripts/prepare_data.py). The offline check confirms that the required files exist and are nonempty, then opens one support image. Dataset directories can be symlinked to external storage.
 
 The table lists counts per final seed. Each query stream follows the stored order of the native training pool minus support. Validation draws only from the intersection of all three final support sets. Labels and stream order are supplied with the splits. The native test sets are unused.
 

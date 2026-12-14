@@ -57,11 +57,14 @@ def test_replay_rejects_reordering(tmp_path):
     doc = dict(
         stream_sample_ids=["first"],
         samples={"first": ["img", 0]},
-        manifest_sha256="abc",
+        dataset_name="cifar10",
+        protocol="fair-v1",
+        seed=1028,
+        stage="final",
         known_class_ids=[0],
     )
     p = tmp_path / "predictions.jsonl"
-    p.write_text(json.dumps(dict(sample_id="other", step=1, prediction=0, manifest_sha256="abc")))
+    p.write_text(json.dumps(dict(sample_id="other", step=1, prediction=0)))
     with pytest.raises(ValueError):
         replay(doc, p)
 
@@ -103,7 +106,11 @@ def test_language_rows_and_seed_manifests(dataset):
             ]
         else:
             records = [r for r in csv_rows("search.csv") if r["dataset"] == dataset]
-        assert {r["manifest_sha256"] for r in records} == {m["manifest_sha256"]}
+        assert {r["method"] for r in records} == {"smile", "phe", "sync", "age", "ltc", "talon"}
+        if stage == "final":
+            assert {int(r["step_limit"]) for r in records} == {len(m["stream_sample_ids"])}
+        else:
+            assert len(records) == 30
 
 
 def test_sync_skips_only_unaffordable_refits(monkeypatch):

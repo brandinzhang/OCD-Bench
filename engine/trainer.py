@@ -11,7 +11,7 @@ import yaml
 from timm.scheduler.cosine_lr import CosineLRScheduler
 from torch.utils.tensorboard import SummaryWriter
 
-from datasets.registry import digest, open_manifest
+from datasets.registry import digest, open_manifest, split_id
 from evaluation.evaluator import replay, write_scores
 from methods.base import atomic_save
 from .config import ROOT, configuration, training_key
@@ -117,9 +117,10 @@ def run(method, dataset, ids, seed, stage, results, selection=None, workers=4):
     manifest = open_manifest(ROOT / "datasets", dataset, stage, seed)
     configs = {i: configuration(method, dataset, i, seed, stage, workers) for i in ids}
     cfg = next(iter(configs.values()))
-    key = training_key(cfg, manifest)
-    if any(training_key(c, manifest) != key for c in configs.values()):
-        raise ValueError("Incompatible training fingerprints")
+    task_key = digest(manifest)
+    key = training_key(cfg, task_key)
+    if any(training_key(c, task_key) != key for c in configs.values()):
+        raise ValueError("Candidates require different training runs")
     if stage == "final":
         if not 1 <= selection["best_epoch"] <= cfg["max_epochs"]:
             raise ValueError("Invalid training horizon")
@@ -136,7 +137,7 @@ def run(method, dataset, ids, seed, stage, results, selection=None, workers=4):
         if (folder / "completed.json").exists():
             marker = json.loads((folder / "completed.json").read_text())
             if marker["training_key"] != key:
-                raise ValueError("completed run has a different fingerprint")
+                raise ValueError("completed run used different training inputs")
             finished.append(i)
     if len(finished) == len(ids):
         print("Already completed", method, dataset, seed, *ids, flush=True)
@@ -227,7 +228,7 @@ def run(method, dataset, ids, seed, stage, results, selection=None, workers=4):
                                 **online,
                                 epoch=epoch,
                                 training_key=key,
-                                manifest_sha256=manifest["manifest_sha256"],
+                                split_id=split_id(manifest),
                             ),
                         )
                     else:
@@ -256,8 +257,8 @@ def run(method, dataset, ids, seed, stage, results, selection=None, workers=4):
                     stage=stage,
                     training_key=key,
                     config_id=i,
-                    manifest_sha256=manifest["manifest_sha256"],
-                    implementation_sha256=cfg["implementation_sha256"],
+                    split_id=split_id(manifest),
+                    code_id=cfg["code_id"],
                     best_epoch=states[i].best_epoch if stage == "validation" else max_epoch,
                     best_score=states[i].best_score if stage == "validation" else None,
                 ),

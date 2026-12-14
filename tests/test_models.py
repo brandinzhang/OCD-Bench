@@ -1,6 +1,5 @@
 """CPU-only checks without downloads, private data or full ViT weights."""
 
-from hashlib import sha256
 from importlib import import_module
 from io import BytesIO
 from pathlib import Path
@@ -34,28 +33,56 @@ class TinyEncoder(nn.Module):
 
 
 class TestFiles(unittest.TestCase):
-    def test_pinned_files(self):
+    def test_required_files(self):
         for name in ("age", "phe", "smile", "sync", "talon"):
             self.assertEqual(set(assets_for(name)), {DINO})
         self.assertEqual(set(assets_for("ltc")), {DINO, MKEE})
         with self.assertRaises(ValueError):
             assets_for("invalid")
 
-    def test_resume_and_integrity(self):
+    def test_resume_and_model_format(self):
+        # Expanded scalar views reproduce the expected shapes without a full checkpoint.
+        checkpoint = BytesIO()
+        torch.save({
+            "patch_embed.proj.weight": torch.ones(1).expand(768, 3, 16, 16),
+            "pos_embed": torch.ones(1).expand(1, 197, 768),
+            "blocks.11.attn.qkv.weight": torch.ones(1).expand(2304, 768),
+        }, checkpoint)
+        data = checkpoint.getvalue()
         with TemporaryDirectory() as tmp:
             target = Path(tmp) / "model.pth"
-            target.with_suffix(".pth.part").write_bytes(b"abc")
-            digest = sha256(b"abcdef").hexdigest()
-            response = BytesIO(b"def")
+            target.with_suffix(".pth.part").write_bytes(data[:32])
+            response = BytesIO(data[32:])
             response.status = 206
-            response.headers = {"Content-Range": "bytes 3-5/6"}
+            response.headers = {"Content-Range": f"bytes 32-{len(data)-1}/{len(data)}"}
             with patch("scripts.prepare_models.urlopen", return_value=response) as get:
-                download(target, "https://example.org/file", digest)
-            self.assertEqual(get.call_args.args[0].get_header("Range"), "bytes=3-")
-            self.assertEqual(target.read_bytes(), b"abcdef")
-            target.write_bytes(b"broken")
+                download(target, DINO, "https://example.org/file")
+            self.assertEqual(get.call_args.args[0].get_header("Range"), "bytes=32-")
+            self.assertEqual(target.read_bytes(), data)
+            torch.save({"wrong": torch.zeros(1)}, target)
             with self.assertRaises(ValueError):
-                verify(target, digest)
+                verify(target, DINO)
+
+    def test_incomplete_download_keeps_partial(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp) / "model.pth"
+            response = BytesIO(b"abc")
+            response.status = 200
+            response.headers = {"Content-Length": "6"}
+            with patch("scripts.prepare_models.urlopen", return_value=response):
+                with self.assertRaisesRegex(OSError, "Incomplete transfer"):
+                    download(target, DINO, "https://example.org/file")
+            self.assertFalse(target.exists())
+            self.assertEqual(target.with_suffix(".pth.part").read_bytes(), b"abc")
+
+    def test_generator_check_does_not_run_source(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp) / "mkee.py"
+            target.write_text("raise RuntimeError()\nclass MKEEGenerator:\n    def generate(self): pass\n")
+            self.assertEqual(verify(target, MKEE), target)
+            target.write_text("class MKEEGenerator: pass")
+            with self.assertRaises(ValueError):
+                verify(target, MKEE)
 
     def test_fine_tune_last_block_only(self):
         net = nn.Module()

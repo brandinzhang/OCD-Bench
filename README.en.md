@@ -10,6 +10,7 @@
   <a href="README.md">简体中文</a> · <strong>English</strong><br>
   <a href="#interactive-demo">Demo</a> ·
   <a href="#leaderboard">Leaderboard</a> ·
+  <a href="#byd-nev-ocd-2023">NEV</a> ·
   <a href="datasets/splits/">Splits</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/SEARCH.md">Search grid</a> ·
@@ -64,6 +65,30 @@ Each cell shows the mean above ± sample standard deviation (%). We score every 
 | SynC† | 37.27<br><sub>± 1.16</sub> | 25.93<br><sub>± 2.40</sub> | 39.50<br><sub>± 1.83</sub> | 23.63<br><sub>± 0.80</sub> | 47.45<br><sub>± 3.52</sub> | 16.84<br><sub>± 3.46</sub> | 12.91<br><sub>± 4.88</sub> | **29.07**<br><sub>± 0.40</sub> |
 
 † SynC uses external language priors, including our reconstructed Cars vectors. LTC is visual-only. We introduced a shared [online update cap](docs/GUIDE.en.md#evaluation) during testing.
+
+## BYD-NEV-OCD-2023
+
+[🤗 Hugging Face · zhbohan/OCD_Dataset](https://huggingface.co/datasets/zhbohan/OCD_Dataset) · [Vehicle classes](https://huggingface.co/datasets/zhbohan/OCD_Dataset/blob/main/nev/classes.csv) · [Download splits](https://huggingface.co/datasets/zhbohan/OCD_Dataset/resolve/main/splits/byd_nev.zip)
+
+**NEV** tests fine-grained discovery of new energy vehicle models. A learner starts with 12 known models and must recognize them while discovering 12 more in a stream. NEV contains **3,600 exterior photos**, 150 per model. We report the seven-dataset leaderboard separately.
+
+The support set contains 75 photos per known model, 900 in total. The other 900 known-model photos join 1,800 novel-model photos in the query stream. All three seeds use the same 2,700 queries in different orders.
+
+<details>
+<summary>Download NEV from Hugging Face (about 1.5 GiB)</summary>
+
+Install `huggingface_hub`, then run the following commands from the repository root.
+
+```bash
+hf download zhbohan/OCD_Dataset --repo-type dataset --include '*nev*' --local-dir downloads/nev
+for part in downloads/nev/archives/byd_nev/*.tar; do
+  tar -xf "$part" -C downloads/nev
+done
+```
+
+Images are in `downloads/nev/byd_nev/images/`. Open `final-1028.json` inside `downloads/nev/splits/byd_nev.zip` and follow `stream_sample_ids` in order. For each ID, `samples[id][0]` gives the image path relative to `downloads/nev/byd_nev/`.
+
+</details>
 
 ## Dataset splits
 

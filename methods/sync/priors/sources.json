@@ -1,86 +1,58 @@
 {
   "cifar10-final.npz": {
     "rows": 5,
-    "sha256": "8cb0844caa1f8a18029d35ba0c9cd9b713ca64b6431bdfb404a98eea7a67ff8c",
-    "source": "sbertcifar10.p",
-    "source_sha256": "aa882fa62e4f71c7f5363b08f09d52fe411bb41d0236b58b8ba4930739602fed"
+    "source": "sbertcifar10.p"
   },
   "cifar10-validation.npz": {
     "rows": 4,
-    "sha256": "7cb55d89327ae0ceb3c85581f391a15db6616da2abe8ab6f5e5a1b55ee4ddf3c",
-    "source": "sbertcifar10.p",
-    "source_sha256": "aa882fa62e4f71c7f5363b08f09d52fe411bb41d0236b58b8ba4930739602fed"
+    "source": "sbertcifar10.p"
   },
   "cifar100-final.npz": {
     "rows": 80,
-    "sha256": "c18781df31c5ed96b7242c91b1b10af1768d333120fb508c68ebd2f7f5bb1cb3",
-    "source": "sbertcifar100.p",
-    "source_sha256": "1295f6352924d1af7584fb14d51390971d4b6f6641c1c0f91891ea1acdce3f47"
+    "source": "sbertcifar100.p"
   },
   "cifar100-validation.npz": {
     "rows": 64,
-    "sha256": "853ee223aa0b8556d7bbe8359e1d8bc1309223d6401d7c4940e48bc1419bb769",
-    "source": "sbertcifar100.p",
-    "source_sha256": "1295f6352924d1af7584fb14d51390971d4b6f6641c1c0f91891ea1acdce3f47"
+    "source": "sbertcifar100.p"
   },
   "cub200-final.npz": {
     "rows": 100,
-    "sha256": "b0f8cdf206a83b06a0b4ef17ad120a21a99e0269c74528307e2feb9b83013f9c",
-    "source": "sbertCub.p",
-    "source_sha256": "d735e800d5e881a29863f69b75b4aeb0243e599ac35108e4d798d981cdd09959"
+    "source": "sbertCub.p"
   },
   "cub200-validation.npz": {
     "rows": 80,
-    "sha256": "e2350da86a1af0a9feab87b8ae3872fc949f22692eb171ed1d77307db6fc00f3",
-    "source": "sbertCub.p",
-    "source_sha256": "d735e800d5e881a29863f69b75b4aeb0243e599ac35108e4d798d981cdd09959"
+    "source": "sbertCub.p"
   },
   "food101-final.npz": {
     "rows": 51,
-    "sha256": "951d6fb0eafde749976be7cfd25e76e535966f89046b1f072cbf1f052d986d83",
-    "source": "sbertFood101.p",
-    "source_sha256": "190e1b3c77467a244ec90f30e39dfe3932cdf61b0d4ceb1e567ab4e2eaf0141a"
+    "source": "sbertFood101.p"
   },
   "food101-validation.npz": {
     "rows": 41,
-    "sha256": "30519e15753b3c5160697a69ddab1655ffebb856cdc56d0aac65b0d7255d3697",
-    "source": "sbertFood101.p",
-    "source_sha256": "190e1b3c77467a244ec90f30e39dfe3932cdf61b0d4ceb1e567ab4e2eaf0141a"
+    "source": "sbertFood101.p"
   },
   "imagenet100-final.npz": {
     "rows": 50,
-    "sha256": "2803c9519faf942d22b4e1d812ac9fb961f5376c0af8801aaa1dc47727428509",
-    "source": "sbertImagenet.p",
-    "source_sha256": "736172e7fa0b7a7b30d49b07eb9514a675d0eeb3d19c465db78258afad0f3153"
+    "source": "sbertImagenet.p"
   },
   "imagenet100-validation.npz": {
     "rows": 40,
-    "sha256": "81b119c950a3320a93e263adbb3d08c0b583ef643adab7e85281204960cb7eda",
-    "source": "sbertImagenet.p",
-    "source_sha256": "736172e7fa0b7a7b30d49b07eb9514a675d0eeb3d19c465db78258afad0f3153"
+    "source": "sbertImagenet.p"
   },
   "oxford_pets-final.npz": {
     "rows": 19,
-    "sha256": "1fc7ce0a94fde36578174699f6086eb8d838ef34a9f66bb1d4d7d49f480fac52",
-    "source": "sbertOxfordPets.p",
-    "source_sha256": "36762db796d7f970ed41d5b5ee49133a3bd3d9ab57ecc6f4a8b003344873fb0e"
+    "source": "sbertOxfordPets.p"
   },
   "oxford_pets-validation.npz": {
     "rows": 15,
-    "sha256": "ed2b346926079e373d5345f04c3b32a135e220b2e59bf728ce6ed6319a7d088c",
-    "source": "sbertOxfordPets.p",
-    "source_sha256": "36762db796d7f970ed41d5b5ee49133a3bd3d9ab57ecc6f4a8b003344873fb0e"
+    "source": "sbertOxfordPets.p"
   },
   "stanford_cars-final.npz": {
     "rows": 98,
-    "sha256": "10b907f9e114236db048d173d94599a53ffc62d83b38495b65f3aa833f86fcdf",
-    "source": "reconstructed_cars_final.p",
-    "source_sha256": "80aa7262fff013cf0a617599856baed437e36cf6e2cdbd6dddc212ec1eb642c3"
+    "source": "reconstructed_cars_final.p"
   },
   "stanford_cars-validation.npz": {
     "rows": 78,
-    "sha256": "bc5100a5eb1d4164c3122ca334fd7e939c787868c34535e5688e046d00ffb31f",
-    "source": "reconstructed_cars_validation.p",
-    "source_sha256": "7af46a8448aefb100636c619182e5b6ac3f6cea622e1c4c84f7e42eae6a02e1b"
+    "source": "reconstructed_cars_validation.p"
   }
 }

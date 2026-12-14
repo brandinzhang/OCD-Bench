@@ -32,7 +32,8 @@ def test_resume_and_replay_without_downloads(tmp_path, monkeypatch):
         support_sample_ids=["a", "b"],
         stream_sample_ids=["c", "d", "e"],
         samples={k: [k, i] for k, i in zip("abcde", [0, 1, 0, 2, 1])},
-        manifest_sha256="fixture",
+        seed=1028,
+        protocol="fair-v1",
     )
     image = torch.arange(16, dtype=torch.float32).view(4, 4) / 8
     labels = torch.tensor([0, 1, 0, 1])
@@ -87,7 +88,7 @@ def test_resume_and_replay_without_downloads(tmp_path, monkeypatch):
     monkeypatch.setattr(datasets.registry, "open_manifest", lambda *args: doc)
     local = index(local_rows(tmp_path), complete=False)
     assert local["smile", "cifar10", 1028]["aauc_h"] == pytest.approx(scores["aauc_h"] * 100)
-    online["manifest_sha256"] = "different-split"
+    online["split_id"] = "different-split"
     (output / "online.json").write_text(json.dumps(online))
     with pytest.raises(ValueError, match="metadata mismatch"):
         list(local_rows(tmp_path))

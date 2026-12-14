@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from datasets.registry import DATASETS, open_manifest
+from datasets.registry import DATASETS, open_manifest, split_id
 from engine.config import (
     METHODS,
     ROOT,
@@ -21,13 +21,16 @@ from engine.config import (
 
 
 def local_selection(root, method, dataset):
+    task = split_id(open_manifest(ROOT / "datasets", dataset, "validation", 1028))
     rows = []
     for name in grid(method)["candidates"]:
         source = root / "validation" / dataset / method / name / "seed_1028" / "completed.json"
         if not source.exists():
             raise FileNotFoundError(f"Missing {source}. Run --stage search first.")
         row = json.loads(source.read_text())
-        if row["implementation_sha256"] != implementation(method) or row["config_id"] != name:
+        if row.get("split_id") != task:
+            raise ValueError("Local validation uses a different split")
+        if row["code_id"] != implementation(method) or row["config_id"] != name:
             raise ValueError("Local validation uses different code or candidate")
         rows.append(dict(row, val_aauc_h=row["best_score"]))
     return choose(method, rows)
@@ -57,9 +60,6 @@ def launch(args, method, dataset):
             if args.selection == "local"
             else published_selection(method, dataset)
         )
-        split = open_manifest(ROOT / "datasets", dataset, "validation", 1028)
-        if selection["validation_sha256"] != split["manifest_sha256"]:
-            raise ValueError("Validation manifest differs from the locked selection")
         seeds = SEEDS if args.seed == "all" else [int(args.seed)]
         jobs = [([selection["config_id"]], s) for s in seeds]
     stage = "validation" if validation else "final"

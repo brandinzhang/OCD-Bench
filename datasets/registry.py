@@ -2,10 +2,11 @@
 
 import hashlib
 import json
-import pickle
+import pickletools
 from pathlib import Path
 from zipfile import ZipFile
 
+import numpy as np
 from PIL import Image
 
 DATASETS = (
@@ -18,50 +19,78 @@ DATASETS = (
     "cub200",
 )
 SPLITS = Path(__file__).resolve().parent / "splits"
-PINS = json.loads((SPLITS / "sha256.json").read_text())
-# Official Python training batches. Never deserialize an unverified pickle.
-CIFAR_BATCHES = {
-    "cifar-10-batches-py/data_batch_1": "54636561a3ce25bd3e19253c6b0d8538147b0ae398331ac4a2d86c6d987368cd",
-    "cifar-10-batches-py/data_batch_2": "766b2cef9fbc745cf056b3152224f7cf77163b330ea9a15f9392beb8b89bc5a8",
-    "cifar-10-batches-py/data_batch_3": "0f00d98ebfb30b3ec0ad19f9756dc2630b89003e10525f5e148445e82aa6a1f9",
-    "cifar-10-batches-py/data_batch_4": "3f7bb240661948b8f4d53e36ec720d8306f5668bd0071dcb4e6c947f78e9682b",
-    "cifar-10-batches-py/data_batch_5": "d91802434d8376bbaeeadf58a737e3a1b12ac839077e931237e0dcd43adcb154",
-    "cifar-100-python/train": "735e79b04f092ca3d2e6d07f368c0a7d70d48c48d28865950cc24454cf45129b",
-}
+SEEDS = {"validation": (1028,), "final": (1027, 1028, 1029)}
+CIFAR_BATCHES = {f"cifar-10-batches-py/data_batch_{i}": 10000 for i in range(1, 6)}
+CIFAR_BATCHES["cifar-100-python/train"] = 50000
 
 
 def digest(value):
     encoded = json.dumps(value, separators=(",", ":"), sort_keys=True, ensure_ascii=True)
-    return hashlib.sha256(encoded.encode()).hexdigest()
+    return hashlib.blake2b(encoded.encode(), digest_size=16).hexdigest()
+
+
+def split_id(manifest):
+    """Identify a fixed task by its protocol, dataset, stage and seed."""
+    return "{protocol}/{dataset_name}/{stage}-{seed}".format_map(manifest)
 
 
 def open_manifest(root, dataset, stage, seed):
-    """Load one immutable experiment without extracting any files."""
+    """Read the fixed split and check any external copy against the published task."""
     member = f"{stage}-{seed}.json"
     key = f"{dataset}/{member}"
-    if dataset not in DATASETS or key not in PINS:
+    if dataset not in DATASETS or seed not in SEEDS.get(stage, ()):
         raise ValueError(f"Unknown split {key}")
-    archive = Path(root) / "splits" / f"{dataset}.zip"
-    if not archive.exists():
-        # An external data root only needs to contain the image directories.
-        archive = SPLITS / f"{dataset}.zip"
-    with ZipFile(archive) as source:
-        raw = source.read(member)
-    if hashlib.sha256(raw).hexdigest() != PINS[key]:
-        raise ValueError(f"Split file differs from the published manifest: {key}")
-    doc = json.loads(raw)
-    expected = doc.pop("manifest_sha256")
-    if digest(doc) != expected:
-        raise ValueError(f"Manifest integrity check failed: {key}")
-    doc["manifest_sha256"] = expected
+    bundled = SPLITS / f"{dataset}.zip"
+    with ZipFile(bundled) as source:
+        doc = json.loads(source.read(member))
+
+    archive = Path(root) / "splits" / bundled.name
+    if archive.exists() and not archive.samefile(bundled):
+        with ZipFile(archive) as source:
+            supplied = json.loads(source.read(member))
+        # Earlier releases may include extra provenance fields.
+        if not isinstance(supplied, dict) or any(supplied.get(k) != v for k, v in doc.items()):
+            raise ValueError(f"Split differs from the published manifest: {key}")
+
+    support, query, stream = (doc[k + "_sample_ids"] for k in ("support", "query", "stream"))
+    samples = doc["samples"]
+    known, novel = doc["known_class_ids"], doc["novel_class_ids"]
+    if (
+        (doc["dataset_name"], doc["stage"], doc["seed"]) != (dataset, stage, seed)
+        or doc["protocol"] != "fair-v1"
+        or not known
+        or not novel
+        or len(set(known + novel)) != len(known) + len(novel)
+        or len(support) + len(query) != len(samples)
+        or set(support + query) != samples.keys()
+        or len(stream) != len(query)
+        or set(stream) != set(query)
+        or {samples[i][1] for i in support} != set(range(len(known)))
+        or {samples[i][1] for i in query} != set(range(len(known) + len(novel)))
+    ):
+        raise ValueError(f"Invalid split: {key}")
     return doc
 
 
 def read_batch(base, name):
-    data = (base / name).read_bytes()
-    if hashlib.sha256(data).hexdigest() != CIFAR_BATCHES[name]:
+    """Read the sole raw image buffer without executing any pickle instructions."""
+    rows = CIFAR_BATCHES.get(name)
+    if rows is None:
+        raise ValueError(f"Unknown CIFAR batch: {name}")
+    pixels = None
+    try:
+        with (base / name).open("rb") as source:
+            for op, value, _ in pickletools.genops(source):
+                if op.name in ("BINSTRING", "BINBYTES") and len(value) == rows * 3072:
+                    if pixels is not None:
+                        raise ValueError("Multiple pixel buffers")
+                    # pickletools decodes Python 2 BINSTRING as Latin-1.
+                    pixels = value.encode("latin1") if isinstance(value, str) else value
+    except (ValueError, EOFError, OverflowError) as exc:
+        raise ValueError(f"Unexpected CIFAR training batch: {name}") from exc
+    if pixels is None:
         raise ValueError(f"Unexpected CIFAR training batch: {name}")
-    return pickle.loads(data, encoding="latin1")["data"]
+    return np.frombuffer(pixels, dtype=np.uint8).reshape(rows, 3072)
 
 
 class Samples:

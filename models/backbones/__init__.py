@@ -7,7 +7,7 @@ import sys
 import torch
 from torch import nn
 
-from models.assets import DINO, MKEE, ROOT, SHA256, verify
+from models.assets import DINO, MKEE, verify
 
 
 @lru_cache(maxsize=1)
@@ -15,7 +15,7 @@ def official(method, filename):
     """Load the single external component used by the visual LTC adapter."""
     if (method, filename) != ("ltc", "mkee.py"):
         raise ValueError(f"No external module for {method}/{filename}")
-    path = verify(MKEE, SHA256[MKEE])
+    path = verify(MKEE, MKEE)
     spec = importlib.util.spec_from_file_location("_ocd_ltc_mkee", path)
     module = importlib.util.module_from_spec(spec)
     previous = sys.dont_write_bytecode
@@ -35,7 +35,7 @@ class VisualEncoder(nn.Module):
         super().__init__()
         if cfg["backbone"] != self.kind or cfg.get("resolution", 224) != 224:
             raise ValueError("This track requires DINO v1 ViT-B/16 at 224 × 224")
-        path = verify(cfg["weight"], SHA256[DINO])
+        path = verify(cfg["weight"], DINO)
         import timm
 
         self.network = timm.create_model("vit_base_patch16_224", pretrained=False, num_classes=0)
