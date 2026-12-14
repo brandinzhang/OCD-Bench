@@ -1,0 +1,23 @@
+training:
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.00005
+  batch_size: 128
+  max_epochs: 100
+  grad_from_block: 11
+  alignment_lr: 0.001
+  alignment_epochs: 10
+  replay_per_class: 128
+  online_alignment:
+    cifar: [6, 10]
+    fine: [10, 5]
+    imagenet: [30, 5]
+
+online_only: ["k"]
+candidates:
+  sync_0: {k: 3}
+  sync_1: {k: 1}
+  sync_2: {k: 2}
+  sync_3: {k: 2.5}
+  sync_4: {k: 4}

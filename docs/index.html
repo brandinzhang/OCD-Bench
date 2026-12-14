@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AAUC · OCD-Benchmark</title>
+<style>
+:root{--ink:#19243b;--soft:#56657e;--dim:#6b7690;--line:#dfe3eb;--paper:#f6f7fa;--blue:#4d53d1;--bluewash:#efefff;--teal:#007d73;--greenwash:#ddf5ed;--red:#be4532;--redwash:#ffebe5;--night:#182441;--mint:#64e3c6;--peach:#ffac8a;--num:"Avenir Next",Avenir,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,a{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:none;padding:0;background:none;color:inherit;line-height:1.35;transition:color .18s,background .18s,transform .18s,box-shadow .18s}
+button:disabled{cursor:default;opacity:.38}
+button:not(:disabled):active{transform:scale(.98)}
+:focus-visible{outline:3px solid #9086ff;outline-offset:3px}
+a{color:var(--blue);text-underline-offset:4px}
+h1,h2,h3,p{margin:0}
+svg{vertical-align:middle;overflow:visible}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.i{height:18px;width:18px;flex:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.flex,.btn,.brand,.tools,.tabs,.tab,.action,.choices,.legend,.split,.rule,.stepper,.note,.controls,.navfoot,.scenehead,.swatches{display:flex;align-items:center}
+.split,.navfoot,.scenehead,.controls{justify-content:space-between}
+.wrap{max-width:1168px;width:92%;margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{height:70px}
+.brand{font:750 19px/1 var(--num);letter-spacing:-.045em;gap:10px}
+.mark{width:34px;height:34px}
+.brand small{letter-spacing:.005em;font:550 14px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#657086;border-left:1px solid #cdd3df;margin-left:6px;padding-left:16px}
+.tools{gap:8px}
+.btn,.action{font-weight:600;gap:7px;justify-content:center;white-space:nowrap;border-radius:10px;padding:10px 15px;font-size:14px}
+.btn{border:1px solid #d9dfeb;background:#fff;color:#414c65}
+.btn:hover,.action:hover{background:#f0f0ff;color:var(--blue)}
+.action{color:#46516a;padding:8px 10px;font-size:14px}
+.tools .action+.action{border-left:1px solid var(--line);border-radius:0;padding-left:18px}
+.btn.prime{color:white;background:var(--blue);border-color:var(--blue);box-shadow:0 3px 8px #4648b11c}
+.btn.prime:hover{background:#383eb7}
+.btn.play{background:#fff;border-color:#d3d8e7;color:#373e67}
+.btn.play:hover{border-color:#a6a9e0;color:var(--blue)}
+.btn.play.on{color:var(--blue);background:var(--bluewash)}
+main{padding:26px 0 16px}
+.controls{gap:16px;border-bottom:1px solid #d8ddea;padding:0 0 0}
+.tabs{gap:clamp(20px,4.6vw,64px)}
+.tab{position:relative;gap:9px;font-size:16px;color:var(--soft);padding:10px 1px 16px;font-weight:600}
+.tab .num{font-size:13px;font-weight:700;background:#e7eaf2;border-radius:7px;min-width:29px;line-height:25px}
+.tab[aria-current=step],.tab:hover{color:var(--blue)}
+.tab[aria-current=step] .num{background:var(--blue);color:white}
+.tab[aria-current=step]:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:3px;border-radius:4px;background:var(--blue)}
+.controls .btn{margin-bottom:10px}
+.intro{padding:26px 0 21px;display:flex;align-items:end;justify-content:space-between;gap:18px}
+h1{font-size:clamp(27px,3vw,39px);line-height:1.23;font-weight:720;letter-spacing:-.025em;text-wrap:balance}
+:lang(en) h1{letter-spacing:-.04em}
+.intro p{font-size:16px;color:var(--soft);margin-top:9px}
+.tag{font-size:12px;color:var(--soft);font-weight:550;display:flex;align-items:center;gap:6px;white-space:nowrap;padding-bottom:3px}
+.tag .i{color:var(--dim);width:16px}
+.choices{padding:4px;border-radius:11px;background:#eef1f7;gap:2px;max-width:100%}
+.choices button{font-weight:600;font-size:14px;border-radius:8px;color:#58647d;padding:9px 16px;line-height:1.3;white-space:nowrap}
+.choices button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #23345e22;color:#383bb5}
+.choices button:hover{color:var(--blue)}
+.link{color:var(--blue);font-weight:600;gap:6px;font-size:14px;min-height:32px}
+.link:hover{text-decoration:underline;text-underline-offset:4px}
+.navfoot{padding-top:21px;gap:14px}
+.navfoot .flex{gap:10px}
+.navfoot .action{color:var(--soft);font-size:13px}
+.navfoot .action:hover{color:var(--blue)}
+.navfoot .btn{padding:11px 18px}
+.foot{display:flex;justify-content:space-between;gap:16px;margin:24px auto 18px;border-top:1px solid var(--line);padding-top:15px;font-size:12px;color:#707c94}
+.foot b{color:#52607a}
+.foot button:hover{color:var(--blue);text-decoration:underline}
+.stepper{gap:8px}
+.stepper button{display:grid;place-items:center;background:#eef1fb;border-radius:9px;min-width:34px;height:34px;color:#454f7e}
+.stepper button:hover{background:#dddffc}
+.stepper output{font:600 14px var(--num);color:var(--soft);min-width:52px;text-align:right}
+input[type=range]{width:100%;min-width:40px;accent-color:var(--blue);cursor:pointer}
+dialog{padding:0;border:1px solid var(--line);border-radius:20px;max-width:min(92%,690px);max-height:86vh;color:var(--ink);box-shadow:0 35px 100px #10173338}
+dialog::backdrop{background:#10193680;backdrop-filter:blur(4px)}
+.dialogHead{position:sticky;top:0;padding:20px 25px;background:white;border-bottom:1px solid var(--line);z-index:1}
+.dialogHead h2{font-size:21px}
+.dialogBody{padding:5px 26px 26px;font-size:15px;line-height:1.65}
+.dialogBody h3{font-size:17px;margin:19px 0 7px}
+.dialogBody p+p{margin-top:9px}
+.formula{font:500 16px/1.75 var(--num);padding:13px 16px;margin:10px 0;background:#f2f3fe;color:#373e9b;border-radius:9px}
+.formula sub{font-size:.74em}
+.dialogBody table{width:100%;text-align:center;border-collapse:collapse;font-size:14px}
+.dialogBody td,.dialogBody th{padding:7px 4px;border-bottom:1px solid #e5e9f0}
+
+main{padding-top:18px}.intro{align-items:center;padding:20px 0 18px}.intro p{margin-top:6px;font-size:15px}
+h1{font-size:clamp(27px,2.5vw,34px)}
+.panel{background:white;border:1px solid #dde3ee;border-radius:20px;box-shadow:0 12px 36px -18px #22346629;overflow:hidden}
+.ribbon,.fieldname,.streamline,.barcap,.minicap,.readout,.caps,.kinds,.tone,.keyrow,.scores,.routes,.under,.signal,.marks{display:flex;align-items:center}
+.ribbon,.fieldname,.streamline,.barcap,.minicap,.under{justify-content:space-between}
+.ribbon{gap:12px;padding:14px 22px;border-bottom:1px solid #e3e7ef;background:linear-gradient(#fff,#fcfdff);flex-wrap:wrap}
+.ribbon .link{padding:6px 9px;gap:6px;font-size:14px;color:#4649bc;font-weight:600;border-radius:8px}
+.link:hover,.link[aria-pressed=true]{background:#f0f1ff}
+.ribbon .choices button{font-weight:650}
+.stage{display:grid;grid-template-columns:1fr 1fr}
+.field,.heat{padding:17px 23px 15px;min-width:0}
+.field{border-right:1px solid #e3e7ef}
+.fieldname{gap:6px;min-height:28px}
+.fieldname h2{font-size:17px;letter-spacing:-.02em;white-space:nowrap;font-weight:650}
+.fieldname small,.caption{color:#63718a;font-size:13px}
+.fieldname small{text-align:right}
+.kinds,.tone,.keyrow,.under,.marks{gap:8px}
+.kinds{gap:19px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.keyrow{font-size:13px;font-weight:600;gap:14px;color:#33415c}
+.tone{gap:5px;white-space:nowrap}.tone i,.point{width:11px;height:11px;border-radius:50%;display:inline-block;background:var(--hue);flex:none}
+.wrap{max-width:1150px}
+.dots{position:relative;margin:5px auto 0}
+.cloud{width:100%;display:block;max-height:338px;user-select:none;touch-action:manipulation}
+.cloud text{font-family:inherit}
+.dot{cursor:pointer;transition:opacity .18s,stroke-width .2s}
+.dot:hover{stroke:#172038;stroke-width:2.6}
+.dot.on{stroke:#1b2c4f;stroke-width:1.9}
+.dot.faded{opacity:.25}
+.holder{fill:#f8f9fd;stroke:#b0bbce;stroke-width:1.5;stroke-dasharray:5 5;transition:stroke .2s}
+.holder.on{stroke:#435495;stroke-width:2;fill:#f1f3ff}
+.scorenote{font-size:13px;color:var(--soft);text-align:center;line-height:1.5}
+.heat{display:flex;flex-direction:column;gap:8px}
+.mat{display:grid;grid-template-columns:16% repeat(4,1fr);position:relative;gap:6px;align-items:stretch;flex:1;min-height:254px;font-variant-numeric:tabular-nums;grid-template-rows:34px repeat(4,1fr) 36px}
+.axiscol,.cell,.assigned,.rel,.truthRow{display:flex;align-items:center;justify-content:center;line-height:1.2}
+.rel{font-size:12px;font-weight:550;color:#707d95}
+.axiscol{font-weight:650;font-size:14px;color:#43516b}
+.truthRow{gap:7px;justify-content:flex-start;font-size:14px;font-weight:600}
+.cell{border-radius:10px;background:var(--shade);font:650 24px/1 var(--num);position:relative;color:#27344c;outline-offset:1px;min-height:44px;padding-top:2px;isolation:isolate;transition:background .3s,color .2s,box-shadow .2s}
+.cell:is(.hit){box-shadow:inset 0 0 0 2px var(--edge)}
+.cell .tick{position:absolute;top:5px;right:6px;line-height:0;border-radius:6px;color:white;background:#14243d;width:16px;height:16px;display:grid;place-items:center}
+.tick .i{width:14px;height:14px;stroke-width:2.7}
+.cell.empty{background:#f3f5fa;font-size:18px;font-weight:500;color:#909ab0}
+.cell[aria-disabled=true]{cursor:default}
+.cell:not(.empty):hover,.cell.picked{outline:2.4px solid #14243d;z-index:2}
+.cell.picked{outline-offset:1px}
+.cell:focus-visible{outline:3px solid #4641c0;z-index:3}
+.cell.flag:before{content:"";background:repeating-linear-gradient(-45deg,#c9794c14 0 3px,transparent 3px 7px);position:absolute;inset:0;border-radius:inherit;z-index:-1}
+.cell.flag{box-shadow:inset 0 0 0 1.4px #df856e}
+.cell .tagX{position:absolute;top:4px;right:7px;color:#b13925;font:700 15px/1 var(--num)}
+.axiscol.sep,.cell.sep,.assigned.sep{margin-left:8px}
+.cell.bottom{margin-top:6px}
+.assigned{background:#eef1f8;border-radius:8px;font-weight:650;gap:4px;font-size:14px;color:#283854}
+.assigned .i{width:14px;height:14px;stroke-width:2.3}
+.assigned.locked{background:#e9ebff;color:#3c42bc}
+.heat .fieldname{padding-bottom:2px}
+.under{font-size:13px;color:#5e6d85;gap:10px;min-height:24px;justify-content:center;flex-wrap:wrap}
+.under .i{height:15px;width:15px}
+.under b{color:#223658}
+.readout{background:linear-gradient(120deg,#192742,#202e50);color:white;padding:21px 26px;justify-content:space-between;gap:24px;min-height:128px}
+.scores{gap:20px;flex:0 0 43%}
+.score{flex:1;min-width:0}
+.score .label{display:flex;align-items:center;gap:8px;font-size:14px;color:#e1e8ff;font-weight:500}
+.score .num{font-size:30px;letter-spacing:-.045em;font-weight:650;line-height:1.4;white-space:nowrap}
+.calc{font:500 14px/1.2 var(--num);letter-spacing:.02em;color:#e0e6f5;margin-bottom:8px}
+.score .base{font-size:14px;color:#c7d2ee;white-space:nowrap;font-weight:490;letter-spacing:0}
+.bar{height:5px;border-radius:4px;background:#475675;overflow:hidden;margin-top:5px}
+.bar i{display:block;transition:width .45s;height:100%;border-radius:4px;background:#babaff}
+.score+.score .bar i{background:#60dfc5}
+.narrative{border-left:1px solid #ffffff36;padding-left:24px;flex:1}
+.narrative h3{font-size:17px;margin-bottom:5px;line-height:1.4}
+.narrative p{font-size:14px;line-height:1.55;color:#dde4f5}
+.narrative b{color:white}
+.routes{gap:10px;flex-wrap:wrap}
+.routes label{font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:550;color:#424e69}
+.routes input{margin:0;width:16px;height:16px;accent-color:#4852cb}
+.navfoot{padding-top:15px}.foot{margin-top:16px}
+.swap{display:flex;align-items:center;gap:3px}
+.signal{font-size:13px;color:#5d6980;gap:5px}
+.signal .i{width:16px}
+.action.hint{padding:4px 0;font-size:13px;color:#494fb3;font-weight:580}
+.bye{visibility:hidden}
+.tiny .tag{display:none}
+.streamline{gap:15px;padding:13px 20px;border-bottom:1px solid var(--line)}
+.streamline .stepper{flex:1;max-width:63%}
+.stepper output{min-width:77px}
+.half{padding:12px 18px 13px;min-width:0}
+.half:first-child{border-right:1px solid var(--line)}
+.mini{display:grid;grid-template-columns:45fr 55fr;align-items:center;gap:12px;margin:7px 0 10px}
+.mini .mat{gap:3px;min-height:0;grid-template-rows:20px repeat(4,34px);grid-template-columns:20% repeat(4,1fr)}
+.mini .cell{min-height:0;font-size:16px;border-radius:6px;box-shadow:none;outline:none;}
+.mini .cell.picked,.mini .cell:not(.empty):hover{outline:1.7px solid #182441;outline-offset:0}.mini .cell.hit{box-shadow:inset 0 0 0 1.5px var(--edge)}
+.mini .cell .tick,.mini .assigned,.mini .tagX{display:none}
+.mini .axiscol,.mini .rel,.mini .truthRow{font-size:11px}
+.mini .truthRow{gap:3px}
+.mini .point{width:7px;height:7px}
+.mini .sep{margin-left:2px}
+.mini .bottom{margin-top:2px}
+.mini .cloud{}
+.minicap{gap:8px}
+.minicap h2{font-weight:650;font-size:17px;color:var(--series);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.minicap h2:before{content:"";height:10px;width:10px;border-radius:50%;background:var(--series)}
+.minicap .caption{color:#465571}
+.minicap b{color:var(--ink);font-size:18px;line-height:1;white-space:nowrap;font-family:var(--num)}
+.miniFoot{display:flex;align-items:center;gap:7px;justify-content:space-between;flex-wrap:wrap;color:#55647d;font-size:13px}
+.miniFoot b{color:#25314d;font-weight:650;font-family:var(--num)}
+.bottomplot{padding:12px 20px 13px;background:#f7f8fc;border-top:1px solid var(--line)}
+.bottomplot .choices button{padding:6px 12px;font-size:13px}
+.plotline{display:block;width:100%;touch-action:pan-y;cursor:crosshair;user-select:none}
+.plotline text{font-family:var(--num);font-size:12px;font-weight:550;fill:#536481}
+.scores.end{flex-basis:39%}
+.end .num{font-size:29px}
+.bottomplot .keyrow{font-size:13px;gap:15px}
+.streamRead{min-height:103px;padding:17px 23px}
+.streamRead .score .num{color:#c2c3ff}
+.streamRead .score+.score .num{color:#ffc39e}
+@media(min-width:960px) and (max-height:850px){
+  main{padding-top:11px}header .wrap{height:55px}.intro{padding:12px 0}.intro h1{font-size:28px}.intro p{margin-top:3px;font-size:14px}
+  .ribbon{padding:9px 20px}.field,.heat{padding:10px 20px 11px}.heat{gap:6px}.mat{min-height:228px;grid-template-rows:29px repeat(4,1fr) 32px}
+  .cloud{max-height:281px}.mini .cloud{max-height:none}.dots{margin-top:2px}.readout{min-height:110px;padding:15px 20px}
+  .score .num{font-size:27px}.navfoot{padding-top:11px}.navfoot .btn{padding:9px 16px}
+  .half{padding:10px 18px}.mini{margin:3px 0 6px}.mini .mat{grid-template-rows:19px repeat(4,29px)}
+  .mini .cloud{max-height:148px}.streamline{padding:9px 18px}.bottomplot{padding:8px 18px}
+}
+@media(max-width:1090px){
+  .wrap{width:95%}.field,.heat{padding:13px 16px}.keyrow{gap:10px}
+  .mini{grid-template-columns:40fr 60fr;gap:8px}.minicap .caption{font-size:12px}.miniFoot{font-size:12px}
+  .score .num{font-size:26px}.score .base{font-size:13px}.scores{gap:16px}
+  .cell{font-size:22px}.fieldname small{font-size:12px}
+}
+@media(max-width:950px){
+ .tag{display:none}.tabs{gap:25px}.tab{font-size:15px}.wrap{width:96%}
+ .fieldname h2{font-size:15px}.keyrow{font-size:12px;gap:7px}.field,.heat{padding:13px}
+ .fieldname small{font-size:11px}.score .base{display:block}.calc{font-size:12px}.scores{flex-basis:37%}
+ .mini{grid-template-columns:1fr}.mini .cloud{max-height:126px}.mini .mat{grid-template-rows:16px repeat(4,27px)}
+ .minicap h2{font-size:15px}.minicap .caption{font-size:11px}.minicap b{font-size:16px}
+ .miniFoot{justify-content:center;gap:6px}.streamline .stepper{max-width:56%}
+ .scorenote,.under{font-size:12px}.cell .tick{top:3px;right:3px;width:13px;height:13px;border-radius:5px}.tick .i{width:11px;height:11px}
+ .ribbon{padding:11px 14px}.choices button{font-size:13px;padding:8px 10px}
+ .readout{gap:18px;padding:16px 18px}.narrative{padding-left:16px}.narrative p{font-size:13px}.narrative h3{font-size:16px}
+}
+@media(max-width:760px){
+ header .wrap{height:54px}.wrap{width:94%}.brand small{display:none}.brand{font-size:16px;gap:6px}.mark{width:28px;height:28px}
+ .tools{gap:4px}.tools .action,.tools .action+.action{font-size:13px;padding:5px 6px}.tools .i{width:15px;height:15px}
+ main{padding-top:12px}.tabs{gap:16px}.tab{font-size:14px;gap:5px;padding:8px 0 12px}.tab .num{min-width:22px;font-size:11px;line-height:21px}
+ .controls{gap:5px}.controls .btn.play{padding:7px 9px;margin-bottom:5px}.play span{display:none}
+ .intro{padding:14px 1px}.intro p{font-size:14px}h1{font-size:clamp(22px,5.3vw,27px)}
+ .panel{border-radius:15px}.ribbon{padding:11px;gap:8px}.choices{padding:3px}.choices button{padding:8px;font-size:12px}
+ .ribbon .link{padding:6px;font-size:12px}.ribbon .i{height:15px;width:15px}
+ .stage.primary{grid-template-columns:1fr}.field{border:0;border-bottom:1px solid var(--line)}
+ .field .cloud{max-height:253px}.fieldname h2{font-size:15px}.heat{gap:6px}.fieldname{flex-wrap:wrap}
+ .heat .mat{grid-template-rows:24px repeat(4,40px) 27px;min-height:0;gap:4px}.mat .cell{min-height:0;border-radius:7px}
+ .heat .mat .cell{font-size:19px}.truthRow,.axiscol,.assigned{font-size:12px;gap:4px}.rel{font-size:10px}.point{width:9px;height:9px}
+ .readout{flex-direction:column;align-items:stretch;gap:14px;padding:15px 17px}.narrative{border:0;padding:0;border-top:1px solid #ffffff2b;padding-top:12px}
+ .score .base{display:inline;font-size:12px}.score .num{font-size:25px}.score .label{font-size:13px}
+ .navfoot{gap:7px}.navfoot .btn{padding:10px 11px;font-size:13px}.navfoot .action{padding:6px 0;font-size:12px}.navfoot .flex{gap:6px}
+ .foot{font-size:11px;flex-direction:column;gap:4px}.foot button{align-self:flex-start}
+ .streamline{align-items:stretch;flex-direction:column;gap:9px;padding:12px 13px}.streamline .stepper{max-width:none}
+ .stepper button{min-width:29px;height:30px}.stepper output{min-width:66px;font-size:13px}.stepper{gap:5px}
+ .half{padding:10px 6px}.minicap{flex-direction:column;gap:3px;text-align:center}.mini{gap:0}
+ .mini .mat{grid-template-rows:18px repeat(4,25px);gap:2px;grid-template-columns:21% repeat(4,1fr)}.mini .cell{font-size:13px;border-radius:4px}
+ .mini .truthRow,.mini .rel,.mini .axiscol{font-size:10px;gap:2px}.mini .point{width:6px;height:6px}.mini .sep{margin-left:0}
+ .miniFoot{gap:1px 7px;font-size:11px}.mini .cloud{max-height:130px}.bottomplot{padding:10px 12px}.barcap{flex-wrap:wrap;gap:8px}
+ .bottomplot .choices button{font-size:12px;padding:6px 9px}.bottomplot .keyrow{font-size:11px}
+ .routes label{font-size:13px}.navfoot .action .i{display:none}
+}
+@media(max-width:460px){.calc{font-size:12px}
+ .tab .num,.tools .i{display:none}.tabs{gap:15px}.tab{font-size:13px}.brand{font-size:15px}.tools .action,.tools .action+.action{font-size:12px}
+ .keyrow{font-size:11px;gap:7px}.tone{gap:3px}.tone i{width:9px;height:9px}.field,.heat{padding:10px}
+ .scorenote,.under{font-size:11px}.under{gap:4px}.controls .play{padding:6px}
+ .mini .mat:lang(en) .point{display:none}.mini .truthRow:lang(en){font-size:9px}.mini .axiscol:lang(en){font-size:9px}
+ .signal{font-size:12px}.action.hint{font-size:12px}.mini .cloud{max-height:122px}.caption{font-size:12px}
+ .navfoot .btn{padding:8px}.navfoot .btn .i{width:14px}.score .base{font-size:11px}
+}
+@media(max-width:385px){.bottomplot .choices button{font-size:11px;padding:7px 5px}.bottomplot{padding:9px 7px}.bottomplot .choices{gap:0}}
+@media(max-width:369px){.navfoot .btn .i{display:none}.tabs{gap:9px}.tab{font-size:12px}.brand{font-size:14px}.score .num{font-size:21px}.cell.sep,.assigned.sep,.axiscol.sep{margin-left:3px}.heat .mat .cell{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="symbols"></defs></svg>
+<header><div class="wrap split"><div class="brand">
+<svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><rect x="0" width="36" height="36" rx="11" fill="#484dca"/><g stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M8 10C21 10 15 26 28 26" stroke="#fff"/><path d="M8 26C21 26 15 10 28 10" stroke="#7af4d7"/></g><g fill="#fff"><circle cx="8" cy="10" r="3.2"/><circle cx="28" cy="26" r="3.2"/></g><g fill="#7af4d7"><circle cx="8" cy="26" r="3.2"/><circle cx="28" cy="10" r="3.2"/></g></svg>
+OCD-Benchmark<small id="brandtext"></small></div><div class="tools" id="tools"></div></div></header>
+<main class="wrap">
+<div class="controls"><nav class="tabs" id="tabs"></nav><button class="btn play" id="auto" data-act="auto"></button></div>
+<section id="scene" aria-labelledby="title"></section>
+<div class="navfoot" id="footer"></div>
+<div class="foot" id="source"></div>
+</main>
+<dialog id="detail" aria-labelledby="dialogTitle"></dialog>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const icons = {
+  next:'M4 12h16m-6-6 6 6-6 6', back:'M20 12H4m6-6-6 6 6 6',
+  prev:'M15 6l-6 6 6 6', advance:'M9 6l6 6-6 6',
+  play:'M6 4L20 12 6 20Z', pause:'M8 5v14M16 5v14', close:'M6 6l12 12m0-12L6 18',
+  check:'M5 12l4 4L19 6', shuffle:'M3 7h4c5 0 5 10 10 10h4m-4-4 4 4-4 4M3 17h4q2 0 3-2m4-6q1-2 3-2h4m-4-4 4 4-4 4',
+  reset:'M4 10a8 8 0 1 1 2 8M4 4v6h6', book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.3', sum:'M19 7V4H5l8 8-8 8h14v-3',
+  layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18',
+  lock:'M7 10V7a5 5 0 1 1 10 0v3M5 10h14v10H5zM12 14v2'
+};
+function icon(name) {
+  return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"${name==='play'?' fill="currentColor"':''}/></svg>`;
+}
+let english=location.hash==='#en'||new URLSearchParams(location.search).get('lang')==='en';
+let chapter=0, ours=false, trial=false, route=[true,true], step=120, metric=0, selected=-1, aligned=false;
+let playing=false, timer, ticking=false, pausedAt=-1;
+const tr=(cn,en)=>english?en:cn;
+const animal=i=>tr(['猫','狗','兔','狐狸'][i],['Cat','Dog','Rabbit','Fox'][i]);
+const output=i=>i<2?animal(i):tr('簇 ','ID ')+(i-1);
+const pct=(v,d=2)=>Number((100*v).toFixed(d))+'%';
+const percent=v=>pct(v).replace('%','<small>%</small>');
+const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const harmonic=(x,y)=>x+y?2*x*y/(x+y):0;
+const ratio=(n,d)=>d?n/d:0;
+// Row = ground truth, column = committed model output. IDs 0/1 have fixed meanings.
+// IDs 2/3 mean rabbit/fox in the ground truth, but are anonymous in predictions.
+const colors=['#3066d5','#df731b','#9251cc','#078b78'];
+const words=()=>tr(['蓝','橙','紫','绿'],['blue','orange','purple','green']);
+const palette=()=>colors.map((c,i)=>`<span class="tone"><i style="--hue:${c}"></i>${animal(i)}</span>`).join('');
+const counts1=[[4,26,0,0],[26,4,0,0],[0,0,3,27],[0,0,27,3]];
+function counts2(extra,miss) {
+  return [[extra?24:30,0,extra?6:0,0],[0,extra?26:30,0,extra?4:0],
+    [miss?8:0,0,0,miss?22:30],[0,miss?2:0,miss?28:30,0]];
+}
+function expand(m) {
+  const y=[],p=[];
+  m.forEach((row,i)=>row.forEach((count,j)=>{
+    for(let k=0;k<count;k++){y.push(i);p.push(j)}
+  }));
+  return {y,p};
+}
+function matrix(y,p) {
+  const m=Array.from({length:4},()=>[0,0,0,0]);
+  y.forEach((v,j)=>m[v][p[j]]++);
+  return m;
+}
+const matchData=expand(counts1);
+const routeData=(...modes)=>expand(counts2(...modes));
+const truth=Array.from({length:120},(_,i)=>[0,2,1,3][i%4]);
+const streams=[true,false].map(early=>truth.map((y,i)=>{
+  if(y<2)return y;
+  const missed=early?i>=80:i<40;
+  return missed?y-2:5-y;
+}));
+const greedyData={y:truth.slice(0,40),p:streams[1].slice(0,40)};
+// Four IDs only. Exhaustive bijections solve the same maximum-overlap problem
+// as Hungarian assignment and let us draw the winning mapping explicitly.
+function permutations(ids) {
+  return ids.length ? ids.flatMap(i=>permutations(ids.filter(j=>j!==i)).map(t=>[i,...t])) : [[]];
+}
+const allMaps=permutations([0,1,2,3]), fixedMaps=[[0,1,2,3],[0,1,3,2]];
+function optimum(y,p,maps,include=()=>true) {
+  let count=-1, map;
+  for (const candidate of maps) {
+    const n=y.reduce((a,v,j)=>a+Number(include(v)&&v===candidate[p[j]]),0);
+    if (n>count){count=n;map=candidate}
+  }
+  return {count,map};
+}
+function endpoint(y,p,fixed,manual=false) {
+  const map=optimum(y,p,fixed?fixedMaps:allMaps).map.slice();
+  if (manual) [map[2],map[3]]=[map[3],map[2]];
+  const groups=[true,false].map(known=>{
+    const ids=y.map((v,i)=>{
+      const member=(v<2)===known || (fixed && (p[i]<2)===known);
+      return member ? Number(map[p[i]]===v) : null;
+    });
+    const n=ids.filter(x=>x!==null).length, hits=ids.filter(x=>x===1).length;
+    return {ids,hits,n,acc:ratio(hits,n)};
+  });
+  return {map,groups};
+}
+function trajectory(y,p) {
+  const previous=[[],[]], weight=y.filter(v=>v<2).length/y.length;
+  return y.map((_,i)=>{
+    const yt=y.slice(0,i+1),pt=p.slice(0,i+1);
+    const parts=endpoint(yt,pt,true).groups;
+    parts.forEach((g,j)=>previous[j].push(g.acc));
+    const [old,novel]=previous.map(mean);
+    return {parts,old,novel,h: harmonic(old,novel),avg:old*weight+novel*(1-weight),
+      strict:optimum(yt,pt,allMaps).count/yt.length};
+  });
+}
+const curves=streams.map(p=>trajectory(truth,p));
+
+function choices(options,active,act) {
+  return `<div class="choices">${options.map((s,i)=>`<button data-act="${act}" data-i="${i}" aria-pressed="${i===active}">${s}</button>`).join('')}</div>`;
+}
+function header() {
+  document.documentElement.lang=tr('zh-CN','en');
+  document.title=tr('AAUC 评测图解','AAUC visual guide')+' · OCD-Benchmark';
+  $('#brandtext').textContent=tr('AAUC 评测图解','AAUC visual guide');
+  $('#tools').innerHTML=`<button data-act="formulas" class="action">${icon('sum')}${tr('公式与示例','Formulas')}</button><button class="action" data-act="lang">${icon('globe')}${tr('English','中文')}</button>`;
+  $('#tabs').innerHTML=tr(['标签置换','跨界错误','在线轨迹'],['Identity','Routing','Dynamics']).map((name,i)=>
+    `<button data-act="chapter" data-i="${i}" class="tab" ${chapter===i?'aria-current="step"':''}><span class="num">0${i+1}</span>${name}</button>`).join('');
+  const auto=$('#auto'), name=playing?tr('暂停演示','Pause'):pausedAt>=0?tr('继续演示','Resume'):tr('自动演示','Play tour');
+  auto.classList.toggle('on',playing);auto.setAttribute('aria-label',name);
+  auto.innerHTML=icon(playing?'pause':'play')+`<span>${name}</span>`;
+  $('#footer').innerHTML=`<button class="action" data-act="reset">${icon('reset')}${tr('重置本幕','Reset scene')}</button>
+    <div class="flex">${chapter?`<button class="btn" data-act="prev">${icon('back')}${tr('上一幕','Back')}</button>`:''}
+    <button class="btn prime" data-act="next">${tr(['下一幕 · 跨界错误','下一幕 · 在线轨迹','从头再看'],['Next · Routing','Next · Dynamics','Start over'])[chapter]}${icon(chapter===2?'reset':'next')}</button></div>`;
+  $('#source').innerHTML=`<span><b>OCD-Benchmark</b>　${tr('人工教学数据，仅用于解释评测规则。','Synthetic examples for explaining the metrics.')}</span><button data-act="formulas">${tr('论文第 3–4 页 · 公式','Paper pp. 3–4 · Eqs.')} ${['(1)–(6)','(2)–(6)','(7)–(9)'][chapter]} ↗</button>`;
+}
+function intro(title,sub) {
+  return `<div class="intro"><div><h1 id="title">${title}</h1><p>${sub}</p></div><div class="tag">${icon('layers')}${tr('人工数据 · 120 个样本','Synthetic example · 120 samples')}</div></div>`;
+}
+
+
+const dotKey=(a,b)=>a*4+b;
+const pointLabel=(i,j,n)=>tr(`真实${animal(i)}，预测${output(j)}，${n} 个样本`,`${animal(i)} predicted as ${output(j)} · ${n} samples`);
+const cloudCache=new Map();
+// Fixed, synthetic 2-D packing. A point is identified by (row, column, index
+// within cell) so the same subset has the same coordinates in both streams.
+function positions(column,counts) {
+  const key=[column,...counts].join(',');
+  if(cloudCache.has(key))return cloudCache.get(key);
+  let seed=1923+column*300;
+  const rand=()=>((seed=48271*seed%2147483647)/2147483647);
+  const total=counts.reduce((a,b)=>a+b,0);
+  const order=counts.flatMap((n,i)=>Array.from({length:n},(_,index)=>({i,index,v:rand()}))).sort((a,b)=>a.v-b.v);
+  const spots=[];
+  for(let k=0;k<total;k++){
+    let best=-Infinity, chosen;
+    for(let a=0;a<130;a++){
+      const angle=2*Math.PI*rand(), radius=Math.sqrt(rand())*.945;
+      const x=Math.cos(angle)*radius*94,y=Math.sin(angle)*radius*53;
+      const dist=Math.min(...spots.map(p=>Math.hypot(x-p.x,y-p.y)),30);
+      const score=dist-4*radius*radius+Math.min(0,dist-17)*5;
+      if(score>best){best=score;chosen={x,y}}
+    }
+    spots.push({...chosen,...order[k]});
+  }
+  cloudCache.set(key,spots);
+  return spots;
+}
+function scatter(m,mini=false) {
+  const svgs=seq(4,j=>{
+    const all=mini?matrix(truth,streams[0]):m;
+    const n=m.reduce((t,r)=>t+r[j],0), active=selected>=0&&selected%4===j;
+    const cx=j%2?391:129,cy=j<2?95:262;
+    const tilt=[-10,8,8,-9][j];
+    const dots=positions(j,all.map(row=>row[j])).map(({x,y,i,index})=>{
+      if(index>=m[i][j])return '';
+      const cell=dotKey(i,j), on=cell===selected;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?6.95:6.8}" fill="${colors[i]}" stroke="white" stroke-width="1.2" class="dot ${on?'on':selected>=0?'faded':''}" data-act="cell" data-i="${cell}"><title>${pointLabel(i,j,m[i][j])}</title></circle>`;
+    }).join('');
+    const text=mini?`${output(j)} · ${n}`:j<2?tr(`预测${animal(j)} · ${n}`,`Pred. ${animal(j)} · ${n}`):tr(`新簇 ${j-1} · ${n}`,`Cluster ${j-1} · ${n}`);
+    return `<g transform="translate(${cx} ${cy})">
+      <text text-anchor="middle" fill="${active?'#403bb5':'#334362'}" y="-72" font-size="${mini?22:17}" font-weight="600">${text}</text>
+      <g transform="rotate(${tilt})"><ellipse class="holder ${active?'on':''}" rx="110" ry="61"/>${dots}</g>
+    </g>`;
+  });
+  return `<svg class="cloud" viewBox="0 0 520 331" role="img" aria-label="${tr('散点按原始输出分组，颜色表示真值','Dots grouped by model output and colored by ground truth')}">${svgs}</svg>`;
+}
+function heatmap(m,map,mini=false) {
+  const cols=aligned&&!mini?map.map((_,k)=>map.indexOf(k)):[0,1,2,3];
+  const pos=(j,r)=>`grid-column:${cols.indexOf(j)+2};grid-row:${r};`;
+  const sep=j=>cols.indexOf(j)===2?'sep':'';
+  const name=tr('混淆矩阵，行是真实类别，列是原始预测','Confusion matrix, rows are ground truth, columns are original predictions');
+  let grid=`<div class="rel" style="grid-row:1;grid-column:1">${tr('真值 ↓','True ↓')}</div>`;
+  grid+=seq(4,j=>`<div data-col="${j}" class="axiscol ${sep(j)}" style="${pos(j,1)}">${output(j)}</div>`);
+  grid+=seq(4,i=>`<div class="truthRow ${i===2?'bottom':''}" style="grid-row:${i+2};grid-column:1"><i class="point" style="--hue:${colors[i]}"></i>${animal(i)}</div>`+
+    seq(4,j=>{
+      const v=m[i][j], id=dotKey(i,j), hit=map[j]===i && v>0;
+      const wrongSide=v>0&&(i<2)!==(j<2);
+      const shade=colors[i]+Math.round((.085+v*.0105)*255).toString(16).padStart(2,'0');
+      const status=hit?tr('计分','hit'):tr('不计分','miss');
+      const cname=`cell ${sep(j)} ${i===2?'bottom':''} ${v===0?'empty':''} ${hit?'hit':''} ${wrongSide?'flag':''} ${id===selected?'picked':''}`;
+      const title=pointLabel(i,j,v)+(v?` · ${status}`:'');
+      const attrs=`data-act="cell" data-i="${id}" aria-pressed="${id===selected}" aria-disabled="${!v}" ${!v?'tabindex="-1"':''}`;
+      const element='button';
+      return `<${element} data-col="${j}" class="${cname}" style="${pos(j,i+2)}--shade:${shade};--edge:${colors[i]}" ${attrs} title="${title}" aria-label="${title}">${v}${hit?`<span class="tick">${icon('check')}</span>`:wrongSide?'<span class="tagX">×</span>':''}</${element}>`;
+    }));
+  if(!mini){
+    grid+=`<div class="rel" style="grid-column:1;grid-row:6">${tr('整列计作','Read as')}</div>`;
+    grid+=seq(4,j=>`<div data-col="${j}" class="assigned ${sep(j)} ${ours&&j<2?'locked':''}" style="${pos(j,6)}">${ours&&j<2?icon('lock'):'→'} ${animal(map[j])}</div>`);
+  }
+  return `<div class="mat" aria-label="${name}">${grid}</div>`;
+}
+function message(m,map) {
+  if(selected>=0){
+    const a=Math.floor(selected/4),b=selected%4,n=m[a][b],correct=a===map[b],cross=(a<2)!==(b<2);
+    const text=tr(`${n} 个${words()[a]}点 · 真值${animal(a)} → 输出${output(b)} → 计作${animal(map[b])}`,`${n} ${words()[a]} dots · ${animal(a)} → ${output(b)} → ${animal(map[b])}`);
+    const why=cross?ours?tr('这组跨过了已知与新类的边界。每个样本都进入两侧分母，两侧都不得分。','Each of these crosses the boundary. All count in both denominators and earn no hits.'):
+      tr(`只按真值分组，这 ${n} 个错误只进入${a<2?'已知类':'新类'}分母。换成并集会怎样？`, `Truth-only grouping puts these ${n} errors only in the ${a<2?'known':'novel'} denominator. Try the union.`):
+      tr(`整列“${output(b)}”都按${animal(map[b])}计分。${correct?'与这一行的真值相同，得 '+n+' 分。':'与这一行的真值不同，这 '+n+' 个样本都不得分。'}`,
+        `All of ${output(b)} is scored as ${animal(map[b])}. ${correct?'This row matches, so all '+n+' count as hits.':'This row differs, so all '+n+' are misses.'}`);
+    return [text,why];
+  }
+  if(chapter===0){
+    if(trial)return [tr('试配 · 让簇 1 对应兔，簇 2 对应狐狸','Trial · ID 1 → Rabbit, ID 2 → Fox'),
+      tr('每簇只命中 3 个。匈牙利匹配会交换这两个名字，让每簇命中 27 个。点击恢复最优配对。','Only 3 hits per cluster. Swapping the two names gives 27 each. Restore the optimal pairing to check.')];
+    if(ours)return [tr('锁定已知标签后，只有 4 + 4 个命中','Fixed labels leave 4 + 4 known hits'),
+      tr('“猫”这列只能按猫计分。匿名新簇仍可交换配对，簇 1 对应狐狸、簇 2 对应兔，命中 27 + 27 个。','The Cat column must mean cat. All 26 dogs are errors. Anonymous clusters still match fox and rabbit for 27 hits each.')];
+    return [tr('把整列“猫”改读为“狗”，26 次错判就得了分','All 26 dogs called cats get credit'),
+      tr('看左上圈，30 个点中 26 个是狗。为了让命中数最多，传统评分把整列“猫”当作狗、整列“狗”当作猫。','The Cat group holds 26 dogs out of 30. To maximize hits, global matching reads the entire Cat column as dog and the Dog column as cat.')];
+  }
+  const [extra,miss]=route;
+  if(!extra&&!miss)return [tr('没有跨界，两种分母相同','No misroutes, identical denominators'),tr('勾选任一错误，再切换评分规则。观察跨界样本先后进入哪一侧的分母。','Enable either error, then switch rules to see which denominator includes it.')];
+  if(!ours)return [tr('只看真值，每侧分母都是 60','Truth alone gives 60 per side'),
+    miss?tr('8 只兔、2 只狐狸被认成已知类。传统评分只在新类侧扣分，已知类分母里没有这 10 个点。','Eight rabbits and two foxes enter known outputs. Only novel accuracy pays. These ten are missing from the known denominator.'):
+    tr('6 只猫、4 只狗被送进新簇，只有已知类分母计入了这 10 个错误。','Six cats and four dogs enter new clusters. Only the known denominator includes these ten errors.')];
+  return [tr('真值或预测在这一侧，就进入这一侧的分母','Count membership by truth or prediction'),
+    tr(`已知类分母 60 + ${miss?10:0} 个漏发现，新类分母 60 + ${extra?10:0} 个误发现。跨界点两边各算一次，分子不变。`,
+       `Known adds ${miss?10:0} misses to 60. Novel adds ${extra?10:0} false discoveries to 60. A misroute counts once on each side. Hit counts stay fixed.`)];
+}
+function sampleScore(g,i,m,map) {
+  const k=i*2;
+  const hits=[k,k+1].map(r=>m[r][map.indexOf(r)]);
+  const equation='('+hits.join(' + ')+') / '+(g.n>60?'(60 + '+(g.n-60)+')':g.n);
+  return `<div class="score"><div class="label">${tr(i?'新类准确率':'已知类准确率',i?'Novel accuracy':'Known accuracy')}</div>
+    <div class="num">${pct(g.acc)} <span class="base"> &nbsp;${g.hits} / ${g.n}</span></div><div class="calc">${equation}</div><div class="bar"><i style="width:${100*g.acc}%"></i></div></div>`;
+}
+function panelForSamples() {
+  const data=chapter===0?matchData:routeData(...route);
+  const m=matrix(data.y,data.p),{groups,map}=endpoint(data.y,data.p,ours,trial);
+  const [title,body]=message(m,map);
+  const headings=chapter===0?tr(['把 26 只狗都叫成猫，为什么还得分？','猫和狗是已知类，兔和狐狸是新类。模型先给出预测，评分者再决定每一整列按什么类别计分。'],['How can 26 dogs called cats earn credit?','Cats and dogs are known. Rabbits and foxes are novel. The scorer assigns one meaning to each entire output column.']):
+    tr(['把兔认成猫，已知类也要扣分吗？','每类 30 个样本。右上角是已知类误入新簇，左下角是新类漏进已知类。勾选或取消错误，观察两侧分母。'],['A rabbit called a cat. Which group pays?','30 samples per class. Top right shows false discoveries, bottom left shows misses. Toggle the errors and compare the denominators.']);
+  const pick=chapter===0?tr(['传统 · 全局匹配','本文 · 锁定已知标签'],['Global matching','Fix known labels']):tr(['传统 · 按真值分组','本文 · 两侧取并集'],['Truth only','Union']);
+  const options=chapter===0?`<div class="swap"><button class="link flex" data-act="trial" aria-pressed="${trial}">${icon('shuffle')}${trial?tr('恢复最优配对','Restore optimum'):tr('试换新簇配对','Flip novel pairs')}</button><button class="link flex" data-act="align" aria-pressed="${aligned}">${icon('layers')}${aligned?tr('恢复原列序','Original order'):tr('按计分类别对齐','Align columns')}</button></div>`:
+    `<div class="routes">${tr(['误发现 10 个','漏发现 10 个'],['10 false discoveries','10 misses']).map((name,i)=>`<label><input type="checkbox" data-act="route" data-i="${i}" ${route[i]?'checked':''}>${name}</label>`).join('')}
+    <button data-act="greedy" class="action hint">${tr('Greedy 反例','Greedy example')} ↗</button></div>`;
+  return intro(...headings)+`<div class="panel"><div class="ribbon">${choices(pick,Number(ours),'rule')}${options}</div>
+    <div class="stage primary">
+    <section class="field"><div class="fieldname"><h2>${tr('模型的四个输出','Predicted groups')}</h2><div class="keyrow">${palette()}</div></div>
+    <div class="dots">${scatter(m)}</div>
+    <p class="scorenote">${tr('每个点是一张图。颜色是真值，每个虚线圈对应矩阵的一列。','Color shows the true class. Each oval maps to one output column.')}</p></section>
+    <section class="heat"><div class="fieldname"><h2>${tr('混淆矩阵','Confusion matrix')}</h2><small>${tr('行是真值，列是模型原始输出','Rows = truth · Columns = model outputs')}</small></div>
+    ${heatmap(m,map)}
+    <div class="under"><b>${tr('✓ 计入分子','✓ Scored hits')}</b>
+    ${selected<0?tr('点击数字或彩色点，追踪对应样本。','Click a count or a dot to trace its samples.'):
+    `<button data-act="clear" class="action hint">${tr('清除选中 · 显示全部样本','Clear selection · Show all')}</button>`}</div></section></div>
+    <div class="readout" aria-live="polite"><div class="scores">${groups.map((g,i)=>sampleScore(g,i,m,map)).join('')}</div>
+    <div class="narrative"><h3>${title}</h3><p>${body}</p></div></div></div>`;
+}
+
+const tint=['#5151d4','#c45330'];
+const track=i=>tr(i?'晚发现':'早发现',i?'Late':'Early');
+const metricNames=['AAUC-H','AAUC-old','AAUC-new','AAUC-Avg'];
+function chart(){
+  const mobile=innerWidth<700,w=mobile?400:1020,h=mobile?172:136;
+  const x=t=>43+(t-1)*(w-62)/119,y=v=>h-22-(h-35)*v;
+  const axis=[0,.5,1].map(n=>`<path d="M43 ${y(n)}H${w-18}" stroke="#ced6e5" stroke-dasharray="4 4"/><text x="36" y="${y(n)+4}" text-anchor="end">${pct(n)}</text>`).join('');
+  const ticks=[1,20,40,60,80,100,120].map(t=>`<text x="${x(t)}" y="${h-3}" text-anchor="middle">${t}</text>`).join('');
+  const lines=curves.map((arr,i)=>{
+    const key=['h','old','novel','avg'][metric];
+    const path=arr.slice(0,step).map((z,k)=>`${k?'L':'M'}${x(k+1).toFixed(2)} ${y(z[key]).toFixed(2)}`).join(' ');
+    return `<path d="${path}" fill="none" stroke="${tint[i]}" stroke-width="${mobile?2.2:2.8}" stroke-linejoin="round" stroke-linecap="round" ${i?'stroke-dasharray="6 4"':''}/>
+      <circle cx="${x(step)}" cy="${y(arr[step-1][key])}" r="4.5" fill="${tint[i]}" stroke="#fff" stroke-width="1.6"/>`;
+  }).join('');
+  return `<svg role="img" aria-label="${metricNames[metric]}" class="plotline" viewBox="0 0 ${w} ${h}">${axis}${ticks}
+    <path d="M${x(step)} 7V${h-22}" stroke="#92a3bb" stroke-width="1.3" stroke-dasharray="3 3"/>${lines}</svg>`;
+}
+function halves(){
+  const y=truth.slice(0,step);
+  return streams.map((s,i)=>{
+    const p=s.slice(0,step),m=matrix(y,p),z=curves[i][step-1],fixed=endpoint(y,p,true);
+    const title=step<(i?42:2)?tr('尚未建簇','No new cluster'):tr(`第 ${i?42:2} 步首次建簇`,`First cluster at ${i?42:2}`);
+    return `<div class="half" style="--series:${tint[i]}">
+      <div class="minicap"><h2>${track(i)}</h2><span class="caption">${title}</span><b>Strict ${pct(z.strict)}</b></div>
+      <div class="mini">${scatter(m,true)}${heatmap(m,fixed.map,true)}</div>
+      <div class="miniFoot">${z.parts.map((g,k)=>`<span>${tr(k?'新类':'已知',k?'Novel':'Known')} <b>${g.hits}/${g.n||'–'}</b></span>`).join('')}<span>AAUC-H <b>${pct(z.h)}</b></span></div>
+    </div>`;
+  }).join('');
+}
+function story(){
+  let lead=step===120?tr('矩阵相同，AAUC-H 相差 53.53 个百分点','Identical matrices, 53.53 points apart on AAUC-H'):
+    step<2?tr('从同一只猫开始','The same cat arrives first'):step<=40?tr('晚发现的模型还没建新簇','The late model has no new clusters yet'):step<81?
+      tr('晚发现的模型开始追赶','The late model starts to catch up'):tr('早发现的模型开始漏判','The early model starts missing novel samples');
+  let body=step===120?tr('两条流最终都答对 100 张。AAUC 先分别平均已知类和新类每一步的准确率，再用调和平均得到 H。','Both finish with 100 hits. Average each group’s accuracy across steps, then take the harmonic mean for H.'):
+    step===1?tr('还没有新类，空分母按 0 计算。','No novel examples yet. An empty denominator scores zero.'):
+    step<=40?tr('左侧已把兔或狐狸送到新簇，右侧把它们当成猫或狗。到第 40 步，右侧的 Greedy 竟能给出 100%。','The late model sends novel animals to known labels. At step 40, Greedy still gives it 100%.'):
+    step===41?tr('下一只兔到达时，晚发现的模型会首次建簇。','The next rabbit triggers the late model’s first cluster.'):
+    step<81?tr('第 42 步开始有了新簇。此前漏掉的样本仍留在历史里，不能补改标签。','The first cluster appears at step 42. Past mistakes stay in the record, even as accuracy recovers.'):
+    tr('接下来早发现的模型把兔当猫、狐狸当狗。两张矩阵正在趋同，历史得分仍不同。','The early model now calls rabbits cats and foxes dogs. The matrices converge while earlier prefixes retain different scores.');
+  if(selected>=0){
+    const a=Math.floor(selected/4),b=selected%4;
+    const [early,late]=streams.map(p=>matrix(truth.slice(0,step),p.slice(0,step))[a][b]);
+    lead=tr(`真值${animal(a)} → 输出${output(b)} · 早 ${early} 个，晚 ${late} 个`,`${animal(a)} → ${output(b)} · Early ${early}, late ${late}`);
+    body=tr('两张矩阵标出了同一格。拖动进度条，观察这组点在两条流中何时出现。','The same cell is highlighted in both matrices. Scrub to see when its dots appear.');
+  }
+  return `<div class="scores end">${curves.map((arr,i)=>`<div class="score"><div class="label">${track(i)} · ${metricNames[metric]}</div><div class="num">${pct(arr[step-1][['h','old','novel','avg'][metric]])}</div></div>`).join('')}</div>
+    <div class="narrative"><h3>${lead}</h3><p>${body} ${selected>=0?`<button data-act="clear" style="text-decoration:underline">${tr("清除选中","Clear")}</button>`:""}</p></div>`;
+}
+function dynamics(){
+  return intro(tr('终点的混淆矩阵一样，谁更早发现新类？','Same final matrix. Same discovery performance?'),
+    tr('按猫、兔、狗、狐狸的顺序重复 30 轮。两条流都漏掉 20 个新类样本，一条错在最后 10 轮，一条错在最初 10 轮。','Cat, rabbit, dog, fox repeat for 30 rounds. Each model misses 20 novel samples, one in the last 10 rounds and one in the first 10.'))+
+   `<div class="panel">
+    <div class="streamline"><div class="keyrow">${palette()}</div><div class="stepper">
+      <button data-act="tick" aria-label="${tr('播放或暂停','Play or pause')}">${icon(ticking||playing?'pause':'play')}</button>
+      <button data-act="minus" aria-label="${tr('上一步','Back one step')}" ${step===1?'disabled':''}>${icon('prev')}</button>
+      <input type="range" id="progress" min="1" max="120" value="${step}" aria-label="${tr('样本数','Arrivals')}">
+      <button data-act="plus" aria-label="${tr('下一步','One step forward')}" ${step===120?'disabled':''}>${icon('advance')}</button>
+      <output for="progress">${step} / 120</output></div>
+      <button data-act="greedy" class="action hint">${tr('第 40 步的 Greedy 反例','Greedy at step 40')} ↗</button>
+    </div>
+    <div class="stage compare">${halves()}</div>
+    <div class="bottomplot"><div class="barcap">${choices(metricNames,metric,'metric')}
+      <div class="keyrow"><span style="color:${tint[0]}">━ ${track(0)}</span><span style="color:${tint[1]}">┄ ${track(1)}</span><span class="caption">${tr('样本到达顺序 →','Arrival step →')}</span></div>
+    </div><div id="chart">${chart()}</div></div>
+    <div class="readout streamRead">${story()}</div></div>`;
+}
+function progress() {
+  if(chapter!==2||!$('#progress'))return;
+  $('.compare').innerHTML=halves();$('#chart').innerHTML=chart();$('.streamRead').innerHTML=story();
+  $('#progress').value=step;$('.stepper output').textContent=`${step} / 120`;
+  $('[data-act=minus]').disabled=step===1;$('[data-act=plus]').disabled=step===120;
+  $('[data-act=tick]').innerHTML=icon(playing||ticking?'pause':'play');
+}
+
+function showDetail(mode) {
+  const greedy=mode==='greedy', {y,p}=greedyData;
+  const all=optimum(y,p,allMaps).count;
+  const one=optimum(y,p,allMaps,t=>t<2),two=optimum(y,p,allMaps,t=>t>=2);
+  const u=endpoint(y,p,true).groups;
+  const dialog=$('#detail');
+    const greedySection=`<h3>${tr('没建新簇，也能得 100%？','100% without a single new cluster?')}</h3>
+    <p>${tr('第三幕的晚发现模型到第 40 步只输出过两个名字。真实的猫和兔都被叫作猫，狗和狐狸都被叫作狗。','Through step 40, the late model only says cat or dog. It calls cats and rabbits cats, and dogs and foxes dogs.')}</p>
+    <table><thead><tr>${tr(['真值','预测','Strict 的一种配对','Greedy 的配对'],['Truth','Output','One strict map','Greedy map']).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+      ${seq(4,i=>`<tr><td>${animal(i)} × 10</td><td>${output(i%2)}</td><td>${animal(i%2)} ${i>1?'×':'✓'}</td><td>${animal(i)} ✓</td></tr>`)}</tbody></table>
+    <p style="margin-top:12px">${tr('Strict 只配对一次，同一个输出不能代表两类。Greedy 按真实已知和真实新类分开匹配，“猫”在前一组代表猫，在后一组又代表兔。','Strict uses one map. Greedy separately matches the ground-truth known and novel subsets, so the same “cat” output can mean cat on one side and rabbit on the other.')}</p>
+    <div class="formula">Strict = ${all}/40 = ${pct(all/40)}　·　Greedy = ${one.count+two.count}/40 = ${pct((one.count+two.count)/40)}<br>${tr('本文第 40 步','At step 40')}　Old = ${u[0].hits}/${u[0].n}　·　New = ${u[1].hits}/${u[1].n}</div>`;
+const formulas=tr(`
+    <h3>① 先分清预测和评分映射</h3>
+    <p>模型输出“猫”就已经做出了语义承诺。簇 1 却只是一个匿名 ID。置换指评分者给整个输出编号配上一个类别，每个类别至多用一次，不能逐样本挑名字。原始预测始终保留。</p>
+    <p>传统 Strict 在所有输出上最大化命中总数。本文固定已知标签，仅在新簇和真实新类间最大化重合数。第一幕中，簇 1 有 27 只狐狸、3 只兔。簇 2 正好相反。</p>`,
+    `<h3>① Predictions and scoring maps</h3>
+    <p>“Cat” is a semantic decision. Cluster 1 is an anonymous ID. A permutation gives one meaning to an entire output ID, using each class at most once. Individual samples cannot pick different names. Predictions remain unchanged.</p>
+    <p>Strict maximizes hits over all outputs. Our protocol fixes known labels and maximizes overlap only between new clusters and true novel classes. In scene 1, ID 1 holds 27 foxes and 3 rabbits. ID 2 is the reverse.</p>`) +
+    `<table><thead><tr><th>${tr('重合数','Overlap')}</th><th>${output(2)}</th><th>${output(3)}</th></tr></thead><tbody><tr><td>${animal(2)}</td><td>3</td><td><b style="color:#007e73">27</b></td></tr><tr><td>${animal(3)}</td><td><b style="color:#007e73">27</b></td><td>3</td></tr></tbody></table>`+
+    tr(`<p style="margin-top:10px">最优配对选每行、每列各一个格子，总计 27 + 27 = 54。试换配对只得 3 + 3 = 6。实际评测用匈牙利算法，这里只有四个输出，可枚举全部一对一配对求同一个最优值。</p>
+    <h3>② 对每侧取并集</h3>
+    <p>分母包含真实属于该侧或被模型送到该侧的所有样本。已知类只计原标签正确的样本。新类只计真值和预测都在新类侧，且经最优匹配命中的样本。空分母按仓库实现记 0。</p>`,
+    `<p style="margin-top:10px">Pick one cell per row and column. The best pairing yields 27 + 27 = 54 hits. Flipping it gives 3 + 3 = 6. The benchmark uses the Hungarian algorithm. With four IDs, this demo can enumerate all bijections for the same optimum.</p>
+    <h3>② Use a union on each side</h3><p>Count each sample whose truth or prediction belongs to that side. Known hits require the original label. Novel hits require both sides to be novel and a successful one-to-one match. An empty denominator scores zero in the reference implementation.</p>`) +
+    `<div class="formula">A<sub>old</sub>(t) = ${tr('已知标签命中数 / |真实已知 ∪ 预测已知|','known hits / |true known ∪ predicted known|')}<br>A<sub>new</sub>(t) = ${tr('新簇匹配命中数 / |真实新类 ∪ 预测新类|','matched novel hits / |true novel ∪ predicted novel|')}</div>`+
+    tr(`<h3>③ 先分别平均，再取调和平均</h3><p>每到第 t 个样本，就用前 t 个样本重新求新簇的评分映射，不能看到后续样本或改写已发布的 ID。第三幕有 120 个前缀，每个前缀权重都是 1/120。</p>`,
+       `<h3>③ Average each series before combining</h3><p>Step t scores only the first t arrivals. The scoring map is recomputed without future data or changing committed IDs. Each of the 120 prefixes contributes 1/120 of its score in scene 3.</p>`)+
+    `<div class="formula">O = AAUC-old = Σ A<sub>old</sub>(t) / T<br>N = AAUC-new = Σ A<sub>new</sub>(t) / T<br><b>AAUC-H = 2 O N / (O + N)</b><br>AAUC-Avg = (n<sub>old</sub> O + n<sub>new</sub> N) / (n<sub>old</sub> + n<sub>new</sub>)</div>
+    <p>${tr('分母 O + N 为零时 H 记 0。Avg 用完整流中的真实类别样本数作权重，第三幕中各占一半。前两幕比较的是终点分组准确率，第三幕才计算 AAUC。','H is zero when O + N is zero. Avg uses true group sizes in the full stream, half each in scene 3. Scenes 1 and 2 show endpoint accuracies. Scene 3 computes AAUC.')}</p>`;
+  dialog.innerHTML=`<div class="dialogHead split"><h2 id="dialogTitle">${greedy?tr('同一个输出，两种含义','One output, two meanings'):tr('从标签置换到 AAUC','From permutations to AAUC')}</h2><button class="action" data-act="close" aria-label="${tr('关闭','Close')}">${icon('close')}</button></div>
+    <div class="dialogBody">${greedy?greedySection:formulas+greedySection}<p class="caption" style="margin-top:22px">Towards Faithful Benchmarking for On-the-Fly Category Discovery: Semantic Preservation, Online Dynamics and Temporal Auditability · pp. 3–4, Eqs. (1)–(9).</p></div>`;
+  dialog.showModal();dialog.scrollTop=0;
+}
+
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function render() {
+  const oldPositions=Array.from(document.querySelectorAll('[data-col]'),el=>el.getBoundingClientRect().left);
+  const active=document.activeElement, action=active?.dataset.act, index=active?.dataset.i;
+  const targetHalf=active?.closest(".half")?.matches(":last-child")?1:0;
+  header();
+  $('#scene').innerHTML=chapter===2?dynamics():panelForSamples();
+  if(chapter===0&&oldPositions.length===24&&!reduced()){
+    const nodes=[...document.querySelectorAll('[data-col]')];
+    const dx=nodes.map((el,i)=>oldPositions[i]-el.getBoundingClientRect().left);
+    nodes.forEach((el,i)=>{
+      if(Math.abs(dx[i])>10)el.animate([{transform:`translateX(${dx[i]}px)`},{transform:'translateX(0px)'}],{duration:600,easing:'cubic-bezier(.35,0,.22,1)'});
+    });
+  }
+  if(action && action!=='auto'){
+    const found=document.querySelectorAll(`button[data-act="${action}"]`+(index===undefined?'':`[data-i="${index}"]`));
+    if(found.length)found[Math.min(targetHalf,found.length-1)].focus({preventScroll:true});
+  }
+}
+function stop(pause=false) {
+  clearTimeout(timer);
+  const changed=playing||ticking||pausedAt>=0;
+  if(!pause)pausedAt=-1;
+  playing=ticking=false;
+  if(changed){header();progress()}
+}
+function chapterAt(i) {
+  chapter=i;ours=false;trial=false;route=[true,true];aligned=false;metric=0;step=120;selected=-1;
+  render();
+}
+function advance(){
+  step=Math.min(120,step+1);
+  if(step===120)ticking=false;
+  progress();
+  if(ticking)timer=setTimeout(advance,130);
+}
+const frames=[
+  [4600,()=>chapterAt(0)],
+  [3100,()=>{selected=4;render()}],
+  [3500,()=>{aligned=true;render()}],
+  [4100,()=>{ours=true;render()}],
+  [4000,()=>{aligned=false;selected=-1;render()}],
+  [4500,()=>chapterAt(1)],
+  [2800,()=>{selected=8;render()}],
+  [4400,()=>{ours=true;selected=-1;render()}],
+  [1300,()=>{chapter=2;step=1;metric=0;render()}],
+  ...Array.from({length:119},(_,i)=>[[38,78].includes(i)?2000:90,()=>{step=i+2;progress()}]),
+  [5400,()=>{step=120;progress()}]
+];
+function tour(i=0) {
+  if(i===frames.length){stop();return}
+  playing=true;pausedAt=i;frames[i][1]();
+  timer=setTimeout(()=>tour(i+1),frames[i][0]);
+}
+function handle(act,i) {
+  const wasPlaying=playing,wasTicking=ticking,resume=pausedAt;
+  stop(act==='auto'&&wasPlaying);
+  switch(act){
+    case 'auto':if(!wasPlaying)tour(Math.max(0,resume));return;
+    case 'chapter':chapterAt(i);return;
+    case 'next':chapterAt((chapter+1)%3);return;
+    case 'prev':chapterAt(chapter-1);return;
+    case 'reset':chapterAt(chapter);return;
+    case 'lang':english=!english;break;
+    case 'rule':ours=Boolean(i);trial=false;break;
+    case 'align':aligned=!aligned;break;
+    case 'trial':trial=!trial;selected=-1;break;
+    case 'route':route[i]=!route[i];selected=-1;break;
+    case 'cell':selected=selected===i?-1:i;break;
+    case 'clear':selected=-1;break;
+    case 'metric':metric=i;break;
+    case 'formulas':case 'greedy':showDetail(act);return;
+    case 'close':$('#detail').close();return;
+    case 'tick':
+      if(wasTicking||wasPlaying)return;
+      if(step===120)step=1;
+      ticking=true;progress();timer=setTimeout(advance,350);return;
+    case 'minus':case 'plus':step=Math.min(120,Math.max(1,step+(act==='minus'?-1:1)));progress();return;
+    default:return;
+  }
+  render();
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-act]');
+  if(btn){
+    if(!btn.matches('input,[aria-disabled=true]'))handle(btn.dataset.act,Number(btn.dataset.i));
+    return;
+  }
+  if(e.target.closest('.plotline')){
+    const svg=$('.plotline'),rect=svg.getBoundingClientRect(),width=svg.viewBox.baseVal.width;
+    stop();step=Math.min(120,Math.max(1,1+Math.round(((e.clientX-rect.left)*width/rect.width-43)/(width-62)*119)));progress();
+  }
+  if(e.target===$('#detail')){
+    const r=e.target.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='progress'){const t=Number(e.target.value);stop();step=t;progress()}
+  if(e.target.dataset.act==='route'){
+    const i=Number(e.target.dataset.i);handle('route',i);
+    document.querySelector(`input[data-i="${i}"]`).focus({preventScroll:true});
+  }
+});
+document.addEventListener('keydown',e=>{
+  if($('#detail').open)return;
+  if(e.key==='Escape'){stop();selected=-1;render();return}
+  if(e.target.matches('input')||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    const forward=e.key==='ArrowRight';
+    if(chapter===2)handle(forward?'plus':'minus');else handle('rule',Number(forward));
+  }
+});
+window.addEventListener('resize',()=>{if(chapter===2)$('#chart').innerHTML=chart()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(playing)});
+render();
+</script>
+</body>
+</html>

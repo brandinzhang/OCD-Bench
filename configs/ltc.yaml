@@ -1,0 +1,22 @@
+training:
+  optimizer: adamw
+  lr: 0.01
+  weight_decay: 0.001
+  batch_size: 128
+  max_epochs: 100
+  positive_margin: 0.05
+  negative_margin: 0.05
+  mkee_epsilon: 0.05
+  mkee_sigma: 1
+  mkee_density_weight: 0.1
+  mkee_warmup_epochs: 1
+coarse_epochs: 30
+initial_tau: {cifar10: 0.7, cifar100: 0.7, imagenet100: 0.7, oxford_pets: 0.7, food101: 0.6, stanford_cars: 0.6, cub200: 0.6}
+
+online_only: []
+candidates:
+  ltc_0: {contrastive_weight: 0.3, margin_weight: 0.05, autotau_beta: 0.001, tau_offset: 0}
+  ltc_1: {contrastive_weight: 0.7, margin_weight: 0.05, autotau_beta: 0.001, tau_offset: 0}
+  ltc_2: {contrastive_weight: 0.3, margin_weight: 0.5, autotau_beta: 0.001, tau_offset: 0}
+  ltc_3: {contrastive_weight: 0.3, margin_weight: 0.05, autotau_beta: 0.01, tau_offset: 0}
+  ltc_4: {contrastive_weight: 0.3, margin_weight: 0.05, autotau_beta: 0.001, tau_offset: -0.1}

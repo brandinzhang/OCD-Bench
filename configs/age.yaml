@@ -1,0 +1,16 @@
+training:
+  optimizer: sgd
+  lr: 0.005
+  momentum: 0.9
+  weight_decay: 0.00005
+  batch_size: 128
+  max_epochs: 100
+  calibration_ratio: 0.2
+
+online_only: ["threshold_beta","covariance_prior","pca_dim","window_size"]
+candidates:
+  age_0: {threshold_beta: 0.5, covariance_prior: 2, pca_dim: 42, window_size: 20}
+  age_1: {threshold_beta: 0.2, covariance_prior: 2, pca_dim: 42, window_size: 20}
+  age_2: {threshold_beta: 0.8, covariance_prior: 2, pca_dim: 42, window_size: 20}
+  age_3: {threshold_beta: 0.5, covariance_prior: 5, pca_dim: 42, window_size: 20}
+  age_4: {threshold_beta: 0.5, covariance_prior: 2, pca_dim: 42, window_size: 32}

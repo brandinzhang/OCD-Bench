@@ -1,0 +1,16 @@
+training:
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.00005
+  batch_size: 128
+  max_epochs: 100
+coarse_epochs: 50
+
+online_only: []
+candidates:
+  smile_0: {hash_bits: 12, reg_weight: 3, smooth_tau: 1}
+  smile_1: {hash_bits: 8, reg_weight: 3, smooth_tau: 1}
+  smile_2: {hash_bits: 16, reg_weight: 3, smooth_tau: 1}
+  smile_3: {hash_bits: 12, reg_weight: 1, smooth_tau: 1}
+  smile_4: {hash_bits: 12, reg_weight: 3, smooth_tau: 0.5}

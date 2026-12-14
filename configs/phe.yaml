@@ -1,0 +1,16 @@
+training:
+  optimizer: adamw
+  backbone_lr: 0.0001
+  head_lr: 0.001
+  weight_decay: 0.001
+  batch_size: 128
+  max_epochs: 200
+  ema_decay: 0.99996
+
+online_only: []
+candidates:
+  phe_0: {hash_bits: 12, num_prototypes: 10, alpha: 0.1, beta: 3}
+  phe_1: {hash_bits: 16, num_prototypes: 10, alpha: 0.1, beta: 3}
+  phe_2: {hash_bits: 32, num_prototypes: 10, alpha: 0.1, beta: 3}
+  phe_3: {hash_bits: 12, num_prototypes: 5, alpha: 0.1, beta: 3}
+  phe_4: {hash_bits: 12, num_prototypes: 10, alpha: 0.2, beta: 3}

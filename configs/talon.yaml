@@ -1,0 +1,20 @@
+training:
+  optimizer: adamw
+  prototype_lr: 0.001
+  backbone_lr: 0.001
+  weight_decay: 0.001
+  batch_size: 128
+  max_epochs: 100
+  tta_state: M+P
+  old_prototype_update_rate: 0.06
+  new_prototype_update_rate: 0.3
+  old_smoothing_constant: 32
+  new_smoothing_constant: 8
+
+online_only: ["similarity_threshold","tta_batch_size"]
+candidates:
+  talon_0: {angular_margin: 0.2, similarity_threshold: 0.7, tta_batch_size: 64}
+  talon_1: {angular_margin: 0.2, similarity_threshold: 0.65, tta_batch_size: 64}
+  talon_2: {angular_margin: 0.2, similarity_threshold: 0.75, tta_batch_size: 64}
+  talon_3: {angular_margin: 0.1, similarity_threshold: 0.7, tta_batch_size: 64}
+  talon_4: {angular_margin: 0.2, similarity_threshold: 0.7, tta_batch_size: 128}
