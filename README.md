@@ -22,6 +22,7 @@
 
 ## News
 
+- `2026-12-25`  修正了符号上的歧义和typo (在arxiv v2版本加以说明和修正)。
 - `2026-12-14`  开源[训练代码](train.py)和[评测代码](evaluate.py)。
 - `2026-11-30`  论文被 [AAAI 2027](https://aaai.org/conference/aaai/aaai-27/) 接收！
 
@@ -124,3 +125,9 @@ bash scripts/train.sh --method ltc --dataset cub200 --seed all
 ```
 
 [数据准备](docs/DATA.md) · [训练与评测指南](docs/GUIDE.md) · [代码来源与许可](docs/SOURCES.md)
+
+
+### 勘误与评测说明
+
+- 感谢大家的宝贵建议！原论文图 2 中的 AAUC-H 和 AAUC-Avg 应分别标注为 Union-H 和 Union-Avg。图中曲线展示的是各测试流前缀上的性能。该标注错误已在 arXiv 修订版中更正，所有实验数值保持不变。
+- 相较于原论文，本仓库进一步完善了多种子实验与超参数搜索，并采用 RTX 3090 进行实验，以更好地对齐现有 OCD 方法的实验环境。此外，我们统一并公开了数据划分与测试流顺序。若您认可我们的工作并希望在后续研究中使用本基准，建议以本仓库发布的评测配置与实验结果为准。
